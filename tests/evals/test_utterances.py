@@ -86,7 +86,6 @@ def test_every_row_has_spike_expectation():
         assert expected["asset_tag"] in row["text"], row["id"]
         assert expected["priority"] in {"P1", "P2", "P3"}, row["id"]
         assert expected["fault_keywords"] and all(expected["fault_keywords"]), row["id"]
-        assert row["product_expected"] is None, row["id"]
 
 
 def test_holdout_composition():
@@ -115,3 +114,29 @@ def test_lang_to_voice_mapping():
     for row in ROWS:
         assert row["voice"] == VOICES[row["lang"]], row["id"]
         assert row["followup"] == FOLLOWUPS[row["lang"]], row["id"]
+
+
+def test_every_row_has_product_expectation():
+    corpus = ROOT / "src" / "gva" / "domain" / "corpus"
+    fault_of = {}
+    for doc in corpus.glob("*.md"):
+        head = doc.read_text(encoding="utf-8").split("---")[1]
+        fault_of[doc.stem] = re.search(r"fault_type: (\w+)", head).group(1)
+    for row in ROWS:
+        spec = row["product_expected"]
+        assert spec, row["id"]
+        assert [c["name"] for c in spec["calls"]] == [
+            "search_knowledge",
+            "prepare_work_order",
+            "commit_work_order",
+        ], row["id"]
+        spike = row["spike_expected"]
+        assert spec["calls"][0]["args"] == {} and spec["calls"][2]["args"] == {}
+        assert spec["calls"][1]["args"] == {
+            "asset_tag": spike["asset_tag"],
+            "priority": spike["priority"],
+        }
+        assert [r["asset_tag"] for r in spec["open_rows"]] == [spike["asset_tag"]]
+        assert spec["cite_ids"], row["id"]
+        for cite in spec["cite_ids"]:
+            assert fault_of[cite] == row["fault_type"], (row["id"], cite)

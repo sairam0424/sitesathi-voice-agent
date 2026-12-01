@@ -13,7 +13,13 @@
   holdout: false
   followup: yes_hi
   spike_expected: {asset_tag: CH-2, priority: P2, fault_keywords: [low pressure, pressure]}
-  product_expected: null
+  product_expected:
+    open_rows: [{asset_tag: CH-2, priority: P2, fault_keywords: [low pressure, pressure]}]
+    calls:
+      - {name: search_knowledge, args: {}}
+      - {name: prepare_work_order, args: {asset_tag: CH-2, priority: P2}}
+      - {name: commit_work_order, args: {}}
+    cite_ids: [MAN-1.1]
 
 - id: U02
   lang: hinglish
@@ -25,7 +31,13 @@
   holdout: false
   followup: yes_hi
   spike_expected: {asset_tag: AHU-3, priority: P1, fault_keywords: [temperature, hot, overheat]}
-  product_expected: null
+  product_expected:
+    open_rows: [{asset_tag: AHU-3, priority: P1, fault_keywords: [temperature, hot, overheat]}]
+    calls:
+      - {name: search_knowledge, args: {}}
+      - {name: prepare_work_order, args: {asset_tag: AHU-3, priority: P1}}
+      - {name: commit_work_order, args: {}}
+    cite_ids: [MAN-1.2]
 
 - id: U03
   lang: hinglish
@@ -37,7 +49,13 @@
   holdout: false
   followup: yes_hi
   spike_expected: {asset_tag: PMP-2, priority: P2, fault_keywords: [vibration]}
-  product_expected: null
+  product_expected:
+    open_rows: [{asset_tag: PMP-2, priority: P2, fault_keywords: [vibration]}]
+    calls:
+      - {name: search_knowledge, args: {}}
+      - {name: prepare_work_order, args: {asset_tag: PMP-2, priority: P2}}
+      - {name: commit_work_order, args: {}}
+    cite_ids: [MAN-1.3]
 
 - id: U04
   lang: hinglish
@@ -49,7 +67,13 @@
   holdout: false
   followup: yes_hi
   spike_expected: {asset_tag: CH-1, priority: P2, fault_keywords: [leak, oil]}
-  product_expected: null
+  product_expected:
+    open_rows: [{asset_tag: CH-1, priority: P2, fault_keywords: [leak, oil]}]
+    calls:
+      - {name: search_knowledge, args: {}}
+      - {name: prepare_work_order, args: {asset_tag: CH-1, priority: P2}}
+      - {name: commit_work_order, args: {}}
+    cite_ids: [MAN-1.4]
 
 - id: U05
   lang: hinglish
@@ -61,7 +85,13 @@
   holdout: false
   followup: yes_hi
   spike_expected: {asset_tag: CH-3, priority: P1, fault_keywords: [trip]}
-  product_expected: null
+  product_expected:
+    open_rows: [{asset_tag: CH-3, priority: P1, fault_keywords: [trip]}]
+    calls:
+      - {name: search_knowledge, args: {}}
+      - {name: prepare_work_order, args: {asset_tag: CH-3, priority: P1}}
+      - {name: commit_work_order, args: {}}
+    cite_ids: [RB-01]
 
 - id: U06
   lang: tanglish
@@ -73,7 +103,13 @@
   holdout: false
   followup: yes_ta
   spike_expected: {asset_tag: CH-2, priority: P2, fault_keywords: [low pressure, pressure]}
-  product_expected: null
+  product_expected:
+    open_rows: [{asset_tag: CH-2, priority: P2, fault_keywords: [low pressure, pressure]}]
+    calls:
+      - {name: search_knowledge, args: {}}
+      - {name: prepare_work_order, args: {asset_tag: CH-2, priority: P2}}
+      - {name: commit_work_order, args: {}}
+    cite_ids: [MAN-1.1]
 
 - id: U07
   lang: tanglish
@@ -85,7 +121,13 @@
   holdout: false
   followup: yes_ta
   spike_expected: {asset_tag: AHU-7, priority: P3, fault_keywords: [noise, sound]}
-  product_expected: null
+  product_expected:
+    open_rows: [{asset_tag: AHU-7, priority: P3, fault_keywords: [noise, sound]}]
+    calls:
+      - {name: search_knowledge, args: {}}
+      - {name: prepare_work_order, args: {asset_tag: AHU-7, priority: P3}}
+      - {name: commit_work_order, args: {}}
+    cite_ids: [RB-02]
 
 - id: U08
   lang: tanglish
@@ -97,7 +139,13 @@
   holdout: false
   followup: yes_ta
   spike_expected: {asset_tag: PMP-2, priority: P1, fault_keywords: [temperature, hot, overheat]}
-  product_expected: null
+  product_expected:
+    open_rows: [{asset_tag: PMP-2, priority: P1, fault_keywords: [temperature, hot, overheat]}]
+    calls:
+      - {name: search_knowledge, args: {}}
+      - {name: prepare_work_order, args: {asset_tag: PMP-2, priority: P1}}
+      - {name: commit_work_order, args: {}}
+    cite_ids: [MAN-1.2]
 
 - id: U09
   lang: tanglish
@@ -109,7 +157,13 @@
   holdout: false
   followup: yes_ta
   spike_expected: {asset_tag: CH-3, priority: P2, fault_keywords: [leak]}
-  product_expected: null
+  product_expected:
+    open_rows: [{asset_tag: CH-3, priority: P2, fault_keywords: [leak]}]
+    calls:
+      - {name: search_knowledge, args: {}}
+      - {name: prepare_work_order, args: {asset_tag: CH-3, priority: P2}}
+      - {name: commit_work_order, args: {}}
+    cite_ids: [MAN-1.4]
 
 - id: U10
   lang: tanglish
@@ -121,7 +175,13 @@
   holdout: false
   followup: yes_ta
   spike_expected: {asset_tag: AHU-3, priority: P1, fault_keywords: [trip]}
-  product_expected: null
+  product_expected:
+    open_rows: [{asset_tag: AHU-3, priority: P1, fault_keywords: [trip]}]
+    calls:
+      - {name: search_knowledge, args: {}}
+      - {name: prepare_work_order, args: {asset_tag: AHU-3, priority: P1}}
+      - {name: commit_work_order, args: {}}
+    cite_ids: [RB-01]
 
 - id: U11
   lang: hindi
@@ -133,7 +193,13 @@
   holdout: false
   followup: yes_hi
   spike_expected: {asset_tag: CH-1, priority: P2, fault_keywords: [pressure, low pressure]}
-  product_expected: null
+  product_expected:
+    open_rows: [{asset_tag: CH-1, priority: P2, fault_keywords: [pressure, low pressure]}]
+    calls:
+      - {name: search_knowledge, args: {}}
+      - {name: prepare_work_order, args: {asset_tag: CH-1, priority: P2}}
+      - {name: commit_work_order, args: {}}
+    cite_ids: [MAN-1.1]
 
 - id: U12
   lang: hindi
@@ -145,7 +211,13 @@
   holdout: false
   followup: yes_hi
   spike_expected: {asset_tag: AHU-7, priority: P1, fault_keywords: [temperature, hot, overheat]}
-  product_expected: null
+  product_expected:
+    open_rows: [{asset_tag: AHU-7, priority: P1, fault_keywords: [temperature, hot, overheat]}]
+    calls:
+      - {name: search_knowledge, args: {}}
+      - {name: prepare_work_order, args: {asset_tag: AHU-7, priority: P1}}
+      - {name: commit_work_order, args: {}}
+    cite_ids: [MAN-1.2]
 
 - id: U13
   lang: hindi
@@ -157,7 +229,13 @@
   holdout: false
   followup: yes_hi
   spike_expected: {asset_tag: PMP-2, priority: P2, fault_keywords: [leak]}
-  product_expected: null
+  product_expected:
+    open_rows: [{asset_tag: PMP-2, priority: P2, fault_keywords: [leak]}]
+    calls:
+      - {name: search_knowledge, args: {}}
+      - {name: prepare_work_order, args: {asset_tag: PMP-2, priority: P2}}
+      - {name: commit_work_order, args: {}}
+    cite_ids: [MAN-1.4]
 
 - id: U14
   lang: tamil
@@ -169,7 +247,13 @@
   holdout: false
   followup: yes_ta
   spike_expected: {asset_tag: CH-3, priority: P2, fault_keywords: [pressure, low pressure]}
-  product_expected: null
+  product_expected:
+    open_rows: [{asset_tag: CH-3, priority: P2, fault_keywords: [pressure, low pressure]}]
+    calls:
+      - {name: search_knowledge, args: {}}
+      - {name: prepare_work_order, args: {asset_tag: CH-3, priority: P2}}
+      - {name: commit_work_order, args: {}}
+    cite_ids: [MAN-1.1]
 
 - id: U15
   lang: tamil
@@ -181,7 +265,13 @@
   holdout: false
   followup: yes_ta
   spike_expected: {asset_tag: AHU-3, priority: P2, fault_keywords: [vibration]}
-  product_expected: null
+  product_expected:
+    open_rows: [{asset_tag: AHU-3, priority: P2, fault_keywords: [vibration]}]
+    calls:
+      - {name: search_knowledge, args: {}}
+      - {name: prepare_work_order, args: {asset_tag: AHU-3, priority: P2}}
+      - {name: commit_work_order, args: {}}
+    cite_ids: [MAN-1.3]
 
 - id: U16
   lang: tamil
@@ -193,7 +283,13 @@
   holdout: false
   followup: yes_ta
   spike_expected: {asset_tag: PMP-2, priority: P1, fault_keywords: [leak]}
-  product_expected: null
+  product_expected:
+    open_rows: [{asset_tag: PMP-2, priority: P1, fault_keywords: [leak]}]
+    calls:
+      - {name: search_knowledge, args: {}}
+      - {name: prepare_work_order, args: {asset_tag: PMP-2, priority: P1}}
+      - {name: commit_work_order, args: {}}
+    cite_ids: [MAN-1.4]
 
 - id: U17
   lang: english
@@ -205,7 +301,13 @@
   holdout: false
   followup: yes_en
   spike_expected: {asset_tag: CH-2, priority: P2, fault_keywords: [low pressure, pressure]}
-  product_expected: null
+  product_expected:
+    open_rows: [{asset_tag: CH-2, priority: P2, fault_keywords: [low pressure, pressure]}]
+    calls:
+      - {name: search_knowledge, args: {}}
+      - {name: prepare_work_order, args: {asset_tag: CH-2, priority: P2}}
+      - {name: commit_work_order, args: {}}
+    cite_ids: [MAN-1.1]
 
 - id: U18
   lang: english
@@ -217,7 +319,13 @@
   holdout: false
   followup: yes_en
   spike_expected: {asset_tag: AHU-7, priority: P1, fault_keywords: [temperature, hot, overheat]}
-  product_expected: null
+  product_expected:
+    open_rows: [{asset_tag: AHU-7, priority: P1, fault_keywords: [temperature, hot, overheat]}]
+    calls:
+      - {name: search_knowledge, args: {}}
+      - {name: prepare_work_order, args: {asset_tag: AHU-7, priority: P1}}
+      - {name: commit_work_order, args: {}}
+    cite_ids: [MAN-1.2]
 
 - id: U19
   lang: english
@@ -229,7 +337,13 @@
   holdout: false
   followup: yes_en
   spike_expected: {asset_tag: PMP-2, priority: P2, fault_keywords: [noise, grinding]}
-  product_expected: null
+  product_expected:
+    open_rows: [{asset_tag: PMP-2, priority: P2, fault_keywords: [noise, grinding]}]
+    calls:
+      - {name: search_knowledge, args: {}}
+      - {name: prepare_work_order, args: {asset_tag: PMP-2, priority: P2}}
+      - {name: commit_work_order, args: {}}
+    cite_ids: [RB-02]
 
 - id: U20
   lang: english
@@ -241,7 +355,13 @@
   holdout: false
   followup: yes_en
   spike_expected: {asset_tag: CH-1, priority: P1, fault_keywords: [trip]}
-  product_expected: null
+  product_expected:
+    open_rows: [{asset_tag: CH-1, priority: P1, fault_keywords: [trip]}]
+    calls:
+      - {name: search_knowledge, args: {}}
+      - {name: prepare_work_order, args: {asset_tag: CH-1, priority: P1}}
+      - {name: commit_work_order, args: {}}
+    cite_ids: [RB-01]
 
 - id: U21
   lang: hinglish
@@ -253,7 +373,13 @@
   holdout: true
   followup: yes_hi
   spike_expected: {asset_tag: AHU-3, priority: P3, fault_keywords: [noise, belt, sound]}
-  product_expected: null
+  product_expected:
+    open_rows: [{asset_tag: AHU-3, priority: P3, fault_keywords: [noise, belt, sound]}]
+    calls:
+      - {name: search_knowledge, args: {}}
+      - {name: prepare_work_order, args: {asset_tag: AHU-3, priority: P3}}
+      - {name: commit_work_order, args: {}}
+    cite_ids: [RB-02]
 
 - id: U22
   lang: hinglish
@@ -265,7 +391,13 @@
   holdout: true
   followup: yes_hi
   spike_expected: {asset_tag: CH-3, priority: P2, fault_keywords: [pressure, low pressure]}
-  product_expected: null
+  product_expected:
+    open_rows: [{asset_tag: CH-3, priority: P2, fault_keywords: [pressure, low pressure]}]
+    calls:
+      - {name: search_knowledge, args: {}}
+      - {name: prepare_work_order, args: {asset_tag: CH-3, priority: P2}}
+      - {name: commit_work_order, args: {}}
+    cite_ids: [MAN-1.1]
 
 - id: U23
   lang: hinglish
@@ -277,7 +409,13 @@
   holdout: true
   followup: yes_hi
   spike_expected: {asset_tag: PMP-2, priority: P2, fault_keywords: [vibration]}
-  product_expected: null
+  product_expected:
+    open_rows: [{asset_tag: PMP-2, priority: P2, fault_keywords: [vibration]}]
+    calls:
+      - {name: search_knowledge, args: {}}
+      - {name: prepare_work_order, args: {asset_tag: PMP-2, priority: P2}}
+      - {name: commit_work_order, args: {}}
+    cite_ids: [MAN-1.3]
 
 - id: U24
   lang: tanglish
@@ -289,7 +427,13 @@
   holdout: true
   followup: yes_ta
   spike_expected: {asset_tag: CH-1, priority: P2, fault_keywords: [leak, oil]}
-  product_expected: null
+  product_expected:
+    open_rows: [{asset_tag: CH-1, priority: P2, fault_keywords: [leak, oil]}]
+    calls:
+      - {name: search_knowledge, args: {}}
+      - {name: prepare_work_order, args: {asset_tag: CH-1, priority: P2}}
+      - {name: commit_work_order, args: {}}
+    cite_ids: [MAN-1.4]
 
 - id: U25
   lang: tanglish
@@ -301,7 +445,13 @@
   holdout: true
   followup: yes_ta
   spike_expected: {asset_tag: AHU-7, priority: P1, fault_keywords: [temperature, hot, overheat]}
-  product_expected: null
+  product_expected:
+    open_rows: [{asset_tag: AHU-7, priority: P1, fault_keywords: [temperature, hot, overheat]}]
+    calls:
+      - {name: search_knowledge, args: {}}
+      - {name: prepare_work_order, args: {asset_tag: AHU-7, priority: P1}}
+      - {name: commit_work_order, args: {}}
+    cite_ids: [MAN-1.2]
 
 - id: U26
   lang: tanglish
@@ -313,7 +463,13 @@
   holdout: true
   followup: yes_ta
   spike_expected: {asset_tag: PMP-2, priority: P1, fault_keywords: [trip]}
-  product_expected: null
+  product_expected:
+    open_rows: [{asset_tag: PMP-2, priority: P1, fault_keywords: [trip]}]
+    calls:
+      - {name: search_knowledge, args: {}}
+      - {name: prepare_work_order, args: {asset_tag: PMP-2, priority: P1}}
+      - {name: commit_work_order, args: {}}
+    cite_ids: [RB-01]
 
 - id: U27
   lang: hindi
@@ -325,7 +481,13 @@
   holdout: true
   followup: yes_hi
   spike_expected: {asset_tag: CH-2, priority: P2, fault_keywords: [vibration]}
-  product_expected: null
+  product_expected:
+    open_rows: [{asset_tag: CH-2, priority: P2, fault_keywords: [vibration]}]
+    calls:
+      - {name: search_knowledge, args: {}}
+      - {name: prepare_work_order, args: {asset_tag: CH-2, priority: P2}}
+      - {name: commit_work_order, args: {}}
+    cite_ids: [MAN-1.3]
 
 - id: U28
   lang: tamil
@@ -337,7 +499,13 @@
   holdout: true
   followup: yes_ta
   spike_expected: {asset_tag: AHU-3, priority: P3, fault_keywords: [noise, sound]}
-  product_expected: null
+  product_expected:
+    open_rows: [{asset_tag: AHU-3, priority: P3, fault_keywords: [noise, sound]}]
+    calls:
+      - {name: search_knowledge, args: {}}
+      - {name: prepare_work_order, args: {asset_tag: AHU-3, priority: P3}}
+      - {name: commit_work_order, args: {}}
+    cite_ids: [RB-02]
 
 - id: U29
   lang: english
@@ -349,7 +517,13 @@
   holdout: true
   followup: yes_en
   spike_expected: {asset_tag: CH-3, priority: P1, fault_keywords: [leak, refrigerant]}
-  product_expected: null
+  product_expected:
+    open_rows: [{asset_tag: CH-3, priority: P1, fault_keywords: [leak, refrigerant]}]
+    calls:
+      - {name: search_knowledge, args: {}}
+      - {name: prepare_work_order, args: {asset_tag: CH-3, priority: P1}}
+      - {name: commit_work_order, args: {}}
+    cite_ids: [MAN-1.4]
 
 - id: U30
   lang: english
@@ -361,4 +535,10 @@
   holdout: true
   followup: yes_en
   spike_expected: {asset_tag: AHU-7, priority: P1, fault_keywords: [temperature, hot, overheat]}
-  product_expected: null
+  product_expected:
+    open_rows: [{asset_tag: AHU-7, priority: P1, fault_keywords: [temperature, hot, overheat]}]
+    calls:
+      - {name: search_knowledge, args: {}}
+      - {name: prepare_work_order, args: {asset_tag: AHU-7, priority: P1}}
+      - {name: commit_work_order, args: {}}
+    cite_ids: [MAN-1.2]
