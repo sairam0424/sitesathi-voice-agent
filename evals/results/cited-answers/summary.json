@@ -1,0 +1,102 @@
+{
+ "schema": 1,
+ "suite": "cited_answers",
+ "counts": {
+  "n": 9,
+  "searched": 9,
+  "cited": 7,
+  "searched_and_cited": 7
+ },
+ "trials": [
+  {
+   "utt_id": "G01",
+   "tools": [
+    "search_knowledge"
+   ],
+   "said": "To help you, could you please provide the asset tag of the equipment with the low pressure alarm?According to document MAN dash one point one, first check the suction pressure gauge and compare it to the nameplate. Then, look for oil stains or frost on joints and confirm isolation valves are fully open and the strainer is clean.",
+   "outcome": "ok",
+   "searched": true,
+   "cited": true
+  },
+  {
+   "utt_id": "G02",
+   "tools": [
+    "search_knowledge"
+   ],
+   "said": "I couldn't find a specific replacement frequency for air handler filters in my knowledge base.",
+   "outcome": "ok",
+   "searched": true,
+   "cited": false
+  },
+  {
+   "utt_id": "G03",
+   "tools": [
+    "search_knowledge"
+   ],
+   "said": "Grinding noises usually mean a failing bearing. Please raise a priority P2 work order with the asset tag and location of the sound. See document RB-02.",
+   "outcome": "ok",
+   "searched": true,
+   "cited": true
+  },
+  {
+   "utt_id": "G04",
+   "tools": [
+    "search_knowledge"
+   ],
+   "said": "A high temperature alarm means heat isn't being removed fast enough. Check for dirty filters, blocked airflow, or issues with fans and coils. Compare the temperature to the nameplate limit. This is from MAN-1.2.",
+   "outcome": "ok",
+   "searched": true,
+   "cited": true
+  },
+  {
+   "utt_id": "G05",
+   "tools": [
+    "search_knowledge"
+   ],
+   "said": "First, identify the fluid, then isolate nearby valves if it's safe and place a drip tray. Note the leak's location, like the shaft seal or flange, and report the rate of loss, per MAN-1.4.",
+   "outcome": "ok",
+   "searched": true,
+   "cited": true
+  },
+  {
+   "utt_id": "G06",
+   "tools": [
+    "search_knowledge"
+   ],
+   "said": "There isn't a specific vibration limit in the documents. MAN one point three says to compare the vibration velocity with the alert and alarm values for your machine class.",
+   "outcome": "ok",
+   "searched": true,
+   "cited": true
+  },
+  {
+   "utt_id": "G07",
+   "tools": [
+    "search_knowledge"
+   ],
+   "said": "I found no hits regarding cooling tower fan inspection schedules in the knowledge base.",
+   "outcome": "ok",
+   "searched": true,
+   "cited": false
+  },
+  {
+   "utt_id": "G08",
+   "tools": [
+    "search_knowledge"
+   ],
+   "said": "Heavily loaded filters or a slipping fan belt can make the fan motor work harder and run hot, often leading to a trip on overload, according to document TKT-1002.",
+   "outcome": "ok",
+   "searched": true,
+   "cited": true
+  },
+  {
+   "utt_id": "G09",
+   "tools": [
+    "search_knowledge"
+   ],
+   "said": "According to RB-zero-one, do not restart the chiller immediately. Read the trip code, check for breakers, voltage loss, high pressure, or low flow. If the cause is fixed, reset once and observe for five minutes.",
+   "outcome": "ok",
+   "searched": true,
+   "cited": true
+  }
+ ]
+}
