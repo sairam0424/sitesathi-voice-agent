@@ -124,7 +124,7 @@ def run_fingerprint() -> str:
     )
 
 
-def _build_spec(item: PlanItem, handle, prints: str) -> TrialSpec:
+def build_spec(item: PlanItem, handle, prints: str) -> TrialSpec:
     relative = _clip_name(item.row, item.cond, item.set_name)
     start_ms, end_ms = corpus.clip_bounds(relative)
     language = item.row["followup"].split("_")[1]
@@ -162,7 +162,7 @@ async def run_item(
     """One trial on its own server and database; the result is logged."""
     handle = await spawn(str(TEMPLATE_DB))
     try:
-        spec = _build_spec(item, handle, run_fingerprint())
+        spec = build_spec(item, handle, run_fingerprint())
         result = await run_trial(arm_for(handle, item.ptt), spec, **TRIAL_LIMITS)
     finally:
         await handle.stop()

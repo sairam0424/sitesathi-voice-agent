@@ -47,3 +47,42 @@ Generated during T1 (2026-12-01). Each line is something that was run, not somet
 *   Problem statement: PS01, use case SiteSathi (user, 2026-12-01).
 *   Solo entry, team name "Not Humans", repository private, git identity sairam0424 (repo-local).
 *   Idea submitted by the user on 2026-12-01; the form closes Thu 3 Dec 2026 23:59 IST.
+
+## T7 to T11b: build decisions (2026-12-01, autonomous session)
+
+*   **Idea text.** The plan guessed four section names; the real form's fields are "What is your
+    idea about", "What problem are you trying to solve", "Technology stack" and "Impact of your
+    solution" (1,024 characters each). `docs/submission/idea.md` records the text exactly as the
+    user submitted it and `docs/form-limits.yaml` uses the real names and limit. The claims
+    checker finds none of its banned phrases in it. `tools/check_claims` also skips `.denylist`
+    itself, because the list names its own terms.
+*   **`.denylist` is still missing** (the owner's step), so `tools.check_synthetic` exits 2 and
+    `tools.check_claims` prints `SKIPPED: no .denylist`. Neither is a pass.
+*   **Knowledge corpus.** The six gold documents (one per fault type) have an empty asset family,
+    so the family-restricted search can never hide them: fault types occur across families in the
+    utterance set (for example low pressure on `CH-*`, high temperature on `AHU-*` and `PMP-2`).
+    The six family-specific tickets and runbooks are distractors.
+*   **One existing assertion was removed.** `test_every_row_has_spike_expectation` asserted
+    `product_expected is None`, a placeholder this task exists to fill. The plan's T8 Step 3
+    changes that behaviour, so the line was removed and `test_every_row_has_product_expectation`
+    covers the field instead. No other existing test was loosened.
+*   **Tool errors.** Store exceptions become a fixed, retryable error result; the detail is logged,
+    never returned to the model. Upstream errors on the server likewise reach the browser as the
+    fixed text "upstream error".
+*   **Usage numbering.** The server numbers turns itself, and a usage event that arrives right
+    after a `turn_complete` replaces the record of the turn just completed. The `usage` frame's
+    token counts are that turn's record; the cost fields are session totals so far.
+*   **Test infrastructure caveat.** Starlette's `TestClient` cancels the handler task when a
+    WebSocket context exits without a close handshake. The handler's `finally` still closes the
+    arm and the context (a test asserts it); production uvicorn does not cancel.
+*   **Browser client unverified in a browser.** The pure logic has 10 node tests. The gstack
+    headless browser has no Chromium installed, and installing one is a global install, so the
+    page load was not exercised. The owner's headset check (T11 Step 3) is the real test. A side
+    effect of trying: the browse tool added `.gstack/` to `.gitignore`.
+*   **Product driver.** Clips that do not exist (babble5 outside the holdout; the real recordings
+    until they are made) are reported as skipped, never substituted. The resume key includes the
+    follow-up, so a decline run never collides with the accuracy run.
+*   **Test-run discipline.** Running the offline suite while a metered run is in progress competes
+    for the CPU and can make the paced audio sender lag. The first S2 run was flagged
+    `SKIPPED: pacing` (3 of 27 trials over the 100 ms limit) for that reason and was rerun on a
+    quiet machine in `evals/results/spikeA-rerun`.

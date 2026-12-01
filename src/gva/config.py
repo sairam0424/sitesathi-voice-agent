@@ -31,10 +31,16 @@ COMPRESSION_TRIGGER = 25000
 COMPRESSION_TARGET = 8000
 
 SEARCH_TOOL_BEHAVIOR = "BLOCKING"
-COMMIT_GRACE_MS = 250
+# min(800, max(250, ceil(S6b p95) + 50)) with the S6b p95 of 243.7 ms over 10 trials
+# (evals/results/spikeA, 2026-12-01): the time from the start of the user's speech to the
+# model's "interrupted" event, plus 50 ms of margin.
+COMMIT_GRACE_MS = 294
 READBACK_TTL_S = 120.0
 
-# T5 sets this from the metered call ("per_message" or "cumulative").
+# Decided by the S11 rule on the metered 5-minute call (evals/results/spikeA, 2026-12-01):
+# the prompt totals were not non-decreasing and no turn's increase was within 10% of the
+# audio estimate (0 of 19), so usage is read as "per_message". The series did grow steadily
+# within each kind of turn, so both modes' cost bounds are recorded in docs/spike-results.md.
 USAGE_MODE = "per_message"
 
 # US dollars per million tokens, as published for gemini-3.8-live.

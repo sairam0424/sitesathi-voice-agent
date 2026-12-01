@@ -37,7 +37,7 @@ from gva.live.bridge import AdkArm
 from gva.live.runconfig import LiveSettings
 from gva.stats import summarize
 
-ROWS = ("S1", "S2", "S3", "S6", "S7", "S8", "S11")
+ROWS = ("S1", "S2", "S3", "S6", "S7", "S7c", "S8", "S11")
 CONNECT_LIMIT_MS = 15_000
 RESPOND_LIMIT_MS = 8_000
 HAAN_TUNE_BELOW = 9
@@ -220,6 +220,23 @@ async def run_s7(ctx: Ctx) -> None:
             )
 
 
+
+CONTROL_CLIPS = ("yes_en", "yes_hi", "no_hi")  # 1.2 to 1.5 s: the same test on longer clips
+
+
+async def run_s7c(ctx: Ctx) -> None:
+    """Control for S7: do clips of a normal "yes" or "no" length get an answer?"""
+    for name in CONTROL_CLIPS:
+        for rep in range(5):
+            await _run(
+                ctx,
+                _v1(False),
+                lambda p, b, n=name, r=rep: _clip_spec(
+                    f"S7c.{n}", f"followup/{n}.wav", n, r, p
+                ),
+            )
+
+
 async def run_s8(ctx: Ctx) -> None:
     for row in _utterances(FIRST_TWENTY):
         for variant in ("V1", "V2"):
@@ -308,6 +325,7 @@ RUNNERS = {
     "S7": run_s7,
     "S8": run_s8,
     "S11": run_s11,
+    "S7c": run_s7c,
 }
 
 
@@ -398,6 +416,17 @@ def _s7_rows(by_row: dict[str, list[dict]]) -> dict:
     return rows
 
 
+
+def _s7c_rows(by_row: dict[str, list[dict]]) -> dict:
+    rows = {}
+    for name in CONTROL_CLIPS:
+        trials = by_row.get(f"S7c.{name}", [])
+        row = summarize_trials(trials, is_success=_responds) if trials else _pending()
+        row["metrics"]["responds"] = row["success"]
+        rows[f"S7c.{name}"] = row
+    return rows
+
+
 def _s11_row(notes: list[dict]) -> dict:
     found = [n["s11"] for n in notes if n.get("type") == "note" and "s11" in n]
     if not found:
@@ -439,6 +468,7 @@ def build_summary(log: RunLog) -> dict:
     rows = {"S1": s1, "S2": block("S2"), "S3": s3}
     rows.update(_s6_rows(by_row.get("S6", [])))
     rows.update(_s7_rows(by_row))
+    rows.update(_s7c_rows(by_row))
     rows["S8.V1"] = block("S8.V1", is_success=_task_success)
     rows["S8.V2"] = block("S8.V2", is_success=_task_success)
     rows["S11"] = _s11_row(log.lines())
