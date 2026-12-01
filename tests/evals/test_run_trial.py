@@ -215,6 +215,60 @@ async def test_interrupt_clip_sent_after_first_audio(tmp_path):
     assert result.onset_to_interrupted_ms is not None
 
 
+async def test_metrics_record_last_audio_and_interrupt_onset(tmp_path):
+    # Three audio events 20 ms apart, then the model reacts to the interruption.
+    arm = ScriptedArm(
+        [[("audio", b"\x01"), ("audio", b"\x02"), ("audio", b"\x03")]],
+        on_speech_start={2: [("interrupted", None), ("turn_complete", None)]},
+    )
+    interrupt = InterruptSpec(
+        clip=make_wav(tmp_path / "stop.wav", 0.2),
+        trigger="first_audio",
+        tool=None,
+        delay_ms=50,
+    )
+    result = await run_trial(lambda: arm, spec(tmp_path, interrupt=interrupt), **FAST)
+
+    assert result.metrics["interrupt_onset_t"] is not None
+    assert result.metrics["last_audio_t"] is not None
+    # With no audio and no interruption the metrics stay empty instead of reporting zero.
+    silent = await run_trial(lambda: ScriptedArm([]), spec(tmp_path), **FAST)
+    assert silent.metrics["last_audio_t"] is None
+    assert silent.metrics["interrupt_onset_t"] is None
+
+
+async def test_last_audio_t_is_the_timestamp_of_the_final_audio_event(tmp_path):
+    # Explicit timestamps make the expected value exact: 5 s after the first chunk.
+    arm = ScriptedArm(
+        startup=[
+            BridgeEvent("audio", 100.0, b"\x01"),
+            BridgeEvent("audio", 102.5, b"\x02"),
+            BridgeEvent("audio", 105.0, b"\x03"),
+        ]
+    )
+    result = await run_trial(lambda: arm, spec(tmp_path), **FAST)
+
+    assert result.metrics["last_audio_t"] == 105.0
+
+
+async def test_audio_before_the_interrupted_event_is_kept_apart_from_the_reply(
+    tmp_path,
+):
+    # The old answer's audio ends at 101; the reply to the interruption arrives at 103.
+    arm = ScriptedArm(
+        startup=[
+            BridgeEvent("audio", 100.0, b"\x01"),
+            BridgeEvent("audio", 101.0, b"\x02"),
+            BridgeEvent("interrupted", 102.0, None),
+            BridgeEvent("audio", 103.0, b"\x03"),
+        ]
+    )
+    result = await run_trial(lambda: arm, spec(tmp_path), **FAST)
+
+    assert result.metrics["last_audio_before_interrupted_t"] == 101.0
+    assert result.metrics["last_audio_t"] == 103.0
+
+
 async def test_silent_and_phantom_classification(tmp_path):
     silent = await run_trial(lambda: ScriptedArm([]), spec(tmp_path), **FAST)
     assert silent.outcome == "silent"

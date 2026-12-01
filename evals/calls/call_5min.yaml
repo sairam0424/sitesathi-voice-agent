@@ -1,0 +1,23 @@
+# 20 turns, alternating a general question and an equipment fault report; 6 s pause after each.
+# Both sides speak most of the time, which is the worst case for token growth.
+turns:
+  - {clip: "general/G01.wav", pause_after_s: 6}
+  - {clip: "clean/U01.wav", pause_after_s: 6}
+  - {clip: "general/G02.wav", pause_after_s: 6}
+  - {clip: "clean/U02.wav", pause_after_s: 6}
+  - {clip: "general/G03.wav", pause_after_s: 6}
+  - {clip: "clean/U03.wav", pause_after_s: 6}
+  - {clip: "general/G04.wav", pause_after_s: 6}
+  - {clip: "clean/U04.wav", pause_after_s: 6}
+  - {clip: "general/G05.wav", pause_after_s: 6}
+  - {clip: "clean/U05.wav", pause_after_s: 6}
+  - {clip: "general/G06.wav", pause_after_s: 6}
+  - {clip: "clean/U06.wav", pause_after_s: 6}
+  - {clip: "general/G07.wav", pause_after_s: 6}
+  - {clip: "clean/U07.wav", pause_after_s: 6}
+  - {clip: "general/G08.wav", pause_after_s: 6}
+  - {clip: "clean/U08.wav", pause_after_s: 6}
+  - {clip: "general/G09.wav", pause_after_s: 6}
+  - {clip: "clean/U09.wav", pause_after_s: 6}
+  - {clip: "general/G01.wav", pause_after_s: 6}
+  - {clip: "clean/U10.wav", pause_after_s: 6}

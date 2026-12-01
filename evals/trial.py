@@ -159,6 +159,8 @@ class _Obs:
     usage: list[UsageRec] = field(default_factory=list)
     first_event_t: float | None = None
     first_audio_t: float | None = None
+    last_audio_t: float | None = None
+    last_audio_before_interrupted_t: float | None = None
     last_tool_result_t: float | None = None
     answer_after_tool_ms: float | None = None
     model_activity: bool = False
@@ -266,6 +268,7 @@ class _Attempt:
             self.saw_audio_since_tool = True
             if obs.first_audio_t is None:
                 obs.first_audio_t = event.t
+            obs.last_audio_t = event.t
             if obs.last_tool_result_t is not None and obs.answer_after_tool_ms is None:
                 obs.answer_after_tool_ms = (event.t - obs.last_tool_result_t) * 1000
             self._maybe_interrupt("first_audio")
@@ -280,6 +283,10 @@ class _Attempt:
         elif event.kind == "usage":
             obs.usage.append(event.data)
         elif event.kind == "interrupted":
+            if (
+                not obs.interrupted
+            ):  # audio after this belongs to the reply, not the old answer
+                obs.last_audio_before_interrupted_t = obs.last_audio_t
             obs.interrupted = True
             if (
                 obs.interrupt_onset_t is not None
@@ -494,5 +501,8 @@ async def run_trial(
         metrics={
             "followup_sent": obs.followup_sent,
             "interrupt_sent": obs.interrupt_sent,
+            "last_audio_t": obs.last_audio_t,
+            "last_audio_before_interrupted_t": obs.last_audio_before_interrupted_t,
+            "interrupt_onset_t": obs.interrupt_onset_t,
         },
     )
