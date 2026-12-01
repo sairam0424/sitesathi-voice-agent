@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>SiteSathi</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    :root { color-scheme: light dark; }
+    body { font-family: system-ui, sans-serif; margin: 1.5rem auto; max-width: 46rem; padding: 0 1rem; }
+    h1 { margin-bottom: 0.2rem; }
+    .row { display: flex; gap: 1rem; align-items: center; flex-wrap: wrap; margin: 0.8rem 0; }
+    button { font-size: 1rem; padding: 0.55rem 1.1rem; cursor: pointer; }
+    #talk[disabled] { opacity: 0.45; cursor: not-allowed; }
+    #talk.held { background: #c62828; color: white; }
+    .panel { border: 1px solid #8884; border-radius: 6px; padding: 0.6rem 0.8rem; margin: 0.6rem 0; }
+    .panel h2 { font-size: 0.85rem; margin: 0 0 0.3rem; text-transform: uppercase; letter-spacing: 0.04em; color: #888; }
+    #transcript { min-height: 8rem; max-height: 18rem; overflow-y: auto; }
+    #transcript p { margin: 0.25rem 0; }
+    #transcript .you { color: #1565c0; }
+    #transcript .agent { color: #2e7d32; }
+    #transcript .partial { opacity: 0.6; }
+    .chip { display: inline-block; background: #e3f2fd; color: #0d47a1; border-radius: 1rem; padding: 0.1rem 0.6rem; margin: 0.15rem; font-size: 0.85rem; }
+    #error { color: #c62828; font-weight: 600; }
+    #noreply { color: #ef6c00; }
+    small { color: #888; }
+  </style>
+</head>
+<body>
+  <h1>SiteSathi</h1>
+  <small>Voice co-pilot for facility technicians. Synthetic demo data only. <a href="/admin">Work orders</a></small>
+
+  <div class="row">
+    <button id="start" type="button">Start</button>
+    <label><input id="ptt" type="checkbox"> Push to talk</label>
+    <button id="talk" type="button" disabled>Hold to talk</button>
+  </div>
+
+  <div class="panel">
+    <h2>Status</h2>
+    <div id="status">Not connected</div>
+    <div id="noreply" hidden>No reply yet</div>
+    <div id="error"></div>
+  </div>
+  <div class="panel">
+    <h2>Latency</h2>
+    <div id="latency">No turn yet</div>
+    <small>approximate: browser gate delay is back-dated</small>
+  </div>
+  <div class="panel">
+    <h2>Cost</h2>
+    <div id="cost">No usage yet</div>
+    <small>computed from usage at list prices, not an invoice</small>
+  </div>
+  <div class="panel"><h2>Conversation</h2><div id="transcript"></div></div>
+  <div class="panel"><h2>Cited documents</h2><div id="citations"></div></div>
+
+  <script type="module" src="/static/app.mjs"></script>
+</body>
+</html>
