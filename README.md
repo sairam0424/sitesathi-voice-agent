@@ -1,15 +1,17 @@
 # gva: SiteSathi voice agent
 
 A voice co-pilot for facility and maintenance technicians, built for the Build with Google
-Gemini hackathon (problem statement 01). A technician speaks a fault in Hindi, Tamil or English
-(or a mix), hears a cited answer from a small knowledge base, and raises a work order that is
+Gemini hackathon (problem statement 01). A technician speaks a fault in English, or in Hinglish
+with less reliability (English was the only language that met the project's own language check on every run;
+Hinglish met it once in three runs; Tanglish, Hindi and Tamil did not), asks
+questions and hears an answer from a small knowledge base with its document id, and raises a work order that is
 saved only after the model's read-back has ended and the technician's next turn has ended (the
 guard cannot tell a yes from other sounds; see `docs/limitations.md`). It runs on the Gemini Live API
 (`gemini-3.8-live`) through Google's Agent Development Kit, with a local FastAPI server, a
 browser client and a synthetic SQLite work-order system.
 
-Everything here is synthetic data. Keys live only in a git-ignored `.env` file. Every evaluation
-figure the project quotes comes from a results file under `evals/results/` and is directional: small
+Everything here is synthetic data. Keys live only in a git-ignored `.env` file. Every figure in this README, the
+submission text and the drafts comes from a results file under `evals/results/` and is directional: small
 samples, one machine, one network. What is not claimed is in `docs/limitations.md`.
 
 ## Prerequisites
@@ -53,7 +55,9 @@ uv run python -m gva.server --host 127.0.0.1 --port 8765 --db data/demo.db
 
 Open `http://127.0.0.1:8765/` and press Start. Work orders appear at
 `http://127.0.0.1:8765/admin`. A local MCP server with the same three tools runs with
-`uv run python -m gva.mcp_server --db data/demo.db` on port 8766.
+`uv run python -m gva.mcp_server --db data/demo.db` on port 8766. Its save takes an extra
+`confirmation_text` argument and has no read-back gate, and it accepts any `--host`, so run it on
+loopback only.
 
 ## Run the checks
 
@@ -85,9 +89,11 @@ what the voice said.
 
 ## Limitations
 
-See `docs/limitations.md`. In short: synthetic data and mostly synthetic voices, Hindi and Tamil
-text not reviewed by a native reader, a read-back guard that does not understand speech, and no
-deployment or registration beyond the developer's machine.
+See `docs/limitations.md`. In short: synthetic data and mostly synthetic voices; Hindi and Tamil
+text not reviewed by a native reader; a read-back guard that does not understand speech; the agent
+answers background speech; the browser page has never been run in a browser and the text sibling's
+live test has not passed (the model it names is overloaded); no deployment or registration beyond
+the developer's machine.
 
 ## Third-party notices
 

@@ -5,12 +5,20 @@ Gemini Enterprise app.
 
 ## What exists
 
-* `src/gva/mcp_server.py`: the same three tools as the voice agent, served over StreamableHTTP on
-  `127.0.0.1:8766`.
+* `src/gva/mcp_server.py`: the same three tools by name as the voice agent, served over StreamableHTTP on
+  `127.0.0.1:8766` (the commit tool differs: see below).
 * `src/gva/text_agent.py`: a text version of the agent (`gemini-3.8-flash`) with the same prompt
   minus its voice-only rules, the same three tools and the same guard object, fed text turns (any next message counts as the answer, which is weaker than voice).
 
-Both run on the developer's machine against the synthetic database.
+Both run on the developer's machine against the synthetic database. Their verification status:
+
+* The MCP server is tested **in process only** (`tests/gva/test_mcp_server.py`). It was never started
+  over HTTP on port 8766, and no MCP host was connected to it. Its commit tool takes an extra
+  `confirmation_text` argument and has **no read-back guard**; it accepts any `--host`, so run it on
+  loopback only. It is not the same safety surface as the voice agent's tools.
+* The text sibling completed a full exchange only on `gemini-3.6-flash` in a throwaway probe. The
+  committed live test on `gemini-3.8-flash` failed with 503 on every attempt, so that model was never
+  exercised successfully (`docs/decisions.md`, "Text sibling: what was verified").
 
 ## What is not done
 

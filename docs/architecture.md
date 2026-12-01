@@ -31,7 +31,7 @@ flowchart LR
 ## Parts
 
 * **Browser** (`web/`): captures the microphone in 40 ms frames, plays the model's audio through
-  a queue that can be flushed the moment the technician barges in, and shows latency, cost and
+  a queue that can be flushed when the model reports an interruption (about 0.2 s after the technician starts speaking), and shows latency, cost and
   citations. The pure logic is unit-tested in `web/lib.test.mjs`; the page itself needs a real
   microphone.
 * **Local server** (`src/gva/server.py`): one connection is one session, with its own context.

@@ -206,19 +206,23 @@ of 4, English 5 of 6). Groups within one row of their threshold were repeated on
 Tamil, English); **the higher of the two runs drives the verdict, which favours passing, and the
 report says so.**
 
-| group | first run | repeat | verdict |
-| :--- | ---: | ---: | :--- |
-| Hinglish | 6 of 8 | 5 of 8 | pass, on the higher run only |
-| Tanglish | 3 of 8 | not repeated (three short) | fail |
-| Hindi | 1 of 4 | not repeated (two short) | fail |
-| Tamil | 2 of 4 | 2 of 4 | fail |
-| English | 5 of 6 | 5 of 6 | pass |
+| group | spike B first run | spike B repeat | final run (frozen code) | verdict |
+| :--- | ---: | ---: | ---: | :--- |
+| Hinglish | 6 of 8 | 5 of 8 | 5 of 8 | met once in three runs: **not claimed as reliable** |
+| Tanglish | 3 of 8 | not repeated (three short) | 4 of 8 | fail |
+| Hindi | 1 of 4 | not repeated (two short) | 1 of 4 | fail |
+| Tamil | 2 of 4 | 2 of 4 | 2 of 4 | fail |
+| English | 5 of 6 | 5 of 6 | 5 of 6 | pass |
 
 No recordings of the twin utterances exist, so nothing can be `inconclusive`. By the rule, the groups
 that fail (Tanglish, Hindi, Tamil) are dropped from the demo and from any claim in the submission
-text; the claimed languages narrow to Hinglish (marginal) and English. At 5 dB noise only English held
+text. **The final run (frozen code, `evals/results/final`) changed the verdict for Hinglish**: it met
+its bar (6 of 8) on one run of three and missed it twice, so the claim narrows to English only, with
+Hinglish described as "works some of the time". At 5 dB noise only English held
 (5 of 6); Hinglish fell to 2 of 8 and the rest to 0. The submitted idea text mentions Tanglish; that is
-corrected in `docs/limitations.md` and must not be repeated in any later submission text.
+corrected in `docs/limitations.md` and must not be repeated in any later submission text. Each
+language group is 4 to 8 trials of synthetic voices, so a miss of one or two trials is inside the noise
+of a single run; the verdict follows the plan's rule, not a statistical test.
 
 ## Harness fault found by the first product baseline (2026-12-02)
 
@@ -274,3 +278,25 @@ code, the prompt, the three tools and the guard work together over text; **`gemi
 never exercised successfully**, and the live test is unverified. `TEXT_MODEL` stays `gemini-3.8-flash` by
 the plan's rule (the highest listed flash model); switching it to `gemini-3.6-flash` is a one-line change
 that the owner can make if the overload persists.
+
+## Final evaluation: what the numbers do and do not show (2026-12-02)
+
+Written after review pass 2, so the wording in the submission text matches it.
+
+* **Decline.** 0 of 10 holdout trials saved an order after a spoken "no", but only 5 of the 10 had a
+  read-back to decline (the others never prepared a draft); in the earlier tuning check it was 0 of 7.
+  The figure to quote is "0 of the 5 that reached a read-back".
+* **Holdout.** U21 to U30 were also used in spike B (language and noise grid) before the freeze, so the
+  holdout was never prompt-tuned against but was seen once in a measurement run. It is not a blind set.
+* **Wrong orders.** 3 of the 49 orders the agent saved in the final run were for the wrong asset (6%);
+  81 attempts saved nothing. The first number is the safety-relevant one and its denominator is saved
+  orders, not attempts.
+* **Cited answers** (`tools/cited_answers.py`, `evals/results/cited-answers`): 9 of 9 questions led to a
+  knowledge-base search and 7 of 9 spoke a document id. Measured separately from the fault-report
+  path, which does not search.
+* **Barge-in.** 5 of 5 graded trials cancelled the save inside the grace window; 3 used a spoken word
+  and 2 a noise burst, and 5 more never reached the save call and are not graded. After the window the
+  order is saved anyway (0 of 4 cancelled, 2 saved).
+* **Tuning noise.** The 16 to 20 of 40 change in the rejected iteration is inside run-to-run noise (the
+  baseline prompt scored 18 of 40 on the same slice in the final run); the 7 wrong saves against 0 or 1
+  is the signal, and it is why the clause stays out.

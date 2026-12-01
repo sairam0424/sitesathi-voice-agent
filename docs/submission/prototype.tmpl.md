@@ -1,27 +1,36 @@
 # SiteSathi: prototype summary
 
-*Every number below is filled in from `evals/results/` by `tools/render_submission.py`; a missing or
-empty number stops the render. All data is synthetic and most voices are text-to-speech. Figures are
-directional: small samples, one machine, one network.*
+*Results below are filled in from `evals/results/` by `tools/render_submission.py`; a missing or empty
+result stops the render. One count (the trials that reached a read-back, under "Saying no") is typed in
+from `events.jsonl`. The protocol (noise levels, the 100 ms of the interruption test) is stated in
+the text. All data is synthetic and most voices are text-to-speech. Figures are directional: small
+samples, one machine, one network.*
 
 ## Problem and user
 
 A technician at a commercial building or plant finds a fault on a chiller, air handler or pump with
-busy hands. They speak Hindi, Tamil or English mixed with equipment terms, and the knowledge they need
+busy hands. Many speak Hindi or Tamil mixed with English equipment terms, and the knowledge they need
 sits in English manuals, past tickets and runbooks. Today they stop work, look for the page, and type a
-work order.
+work order. **The prototype handles English, and Hinglish with less reliability; Tanglish, Hindi and
+Tamil did not pass its own language check** (below).
 
 ## What it does
 
-The technician speaks a fault. The agent (Gemini Live API through Google's Agent Development Kit)
-searches a small knowledge base, speaks a cited answer, prepares a work order, reads it back with the
-asset tag spelled out, and saves it only after the read-back has ended and the technician's next turn
-has ended. A save is cancelled if the technician speaks during its short grace wait. It runs on one
-machine against a synthetic work-order database.
+The technician speaks a fault, or asks a question. A question is answered from a small knowledge base
+with its document id spoken (measured separately: `docs/limitations.md`). A fault report becomes a draft
+work order that the agent is told to read back with the asset tag spelled out (a rough text check of 54
+transcripts found it did in most read-backs, not all), and it is saved only after the
+read-back has ended and the technician's next turn has ended. A save is cancelled if the technician
+speaks during its short grace wait. It runs on one machine against a synthetic work-order database, on
+the Gemini Live API through Google's Agent Development Kit. The browser page has not been run in a
+browser; the evaluation replays recorded audio over the same WebSocket.
 
 ## Measured results
 
-### Accuracy on the holdout set (utterances U21 to U30, never used for tuning)
+### Accuracy on the holdout set (utterances U21 to U30, never used to tune the prompt)
+
+These utterances were also part of the earlier language and noise measurements (spike B), so the set is
+held out from prompt tuning but not blind.
 
 The agent is asked to raise a work order and the harness answers "yes" to the read-back once. A trial
 counts as a success only if the database ends up holding the expected work order.
@@ -36,42 +45,72 @@ counts as a success only if the database ends up holding the expected work order
 {% endfor %}
 
 The conditions mix text-to-speech speech with pink noise at 15, 5 and 0 dB signal to noise ratio, and
-with a babble track at 5 dB (`babble5`). The holdout holds 10 utterances across five language groups, so
-no language is broken out here.
+with a babble track at 5 dB (`babble5`). The holdout holds only 10 utterances, so it is not split by
+language.
 
-**Languages claimed.** Only Hinglish (marginally) and English passed the plan's language check on clean
-synthetic audio; Tanglish, Hindi and Tamil did not and are not claimed (`docs/decisions.md`).
+### Accuracy by language, clean audio, all 30 utterances
 
-A failure is usually safe: the model asks the technician to repeat a tag or a priority, which this
-harness cannot answer. The harmful kind is a saved work order that is not the expected one:
+Includes the tuning set. The plan's bar for a language to be claimed was 6 of 8 for Hinglish and
+Tanglish, 3 of 4 for Hindi and Tamil, and 5 of 6 for English.
+
+| language | result |
+| :--- | :--- |
+{% for lang in ['english', 'hinglish', 'tanglish', 'hindi', 'tamil'] -%}
+{% set cells = m.product.cells | selectattr('set', 'equalto', 'synthetic') | selectattr('followup', 'equalto', 'yes') | selectattr('cond', 'equalto', 'clean') | selectattr('lang', 'equalto', lang) | list -%}
+| {{ lang }} | {{ acc({'k': cells | sum(attribute='k'), 'n': cells | sum(attribute='n'), 'set': 'synthetic'}) }} |
+{% endfor %}
+
+Only English met its bar in this run. Hinglish met its bar on one earlier run (6 of 8) and missed it on
+two (5 of 8 each), so it is not claimed as reliable. Tanglish, Hindi and Tamil are not claimed.
+
+### What the failures were
+
 {% set everything = m.product.cells | selectattr('followup', 'equalto', 'yes') | list -%}
-{{ everything | sum(attribute='wrong') }} of {{ everything | sum(attribute='n') }} trials in this evaluation.
+{% set tried = everything | sum(attribute='n') -%}
+{% set right = everything | sum(attribute='k') -%}
+{% set wrong = everything | sum(attribute='wrong') -%}
+Of {{ tried }} trials, {{ right }} saved the expected work order, {{ wrong }} saved a different one, and
+{{ tried - right - wrong }} saved nothing. In most of those the model had mis-heard the request: it asked the
+technician to repeat a tag the store rejected or a priority it had not heard, or (mostly at 0 dB) took the audio
+for something unrelated and refused as out of scope or answered in another language. This harness cannot answer
+a question, so a conversation might recover some of these; that was not measured.
+
+The harmful kind is a saved work order that is not the expected one: **{{ wrong }} of the
+{{ right + wrong }} work orders it saved ({{ '%.0f' | format(100 * wrong / (right + wrong)) }}%).** The harness's technician always says
+"yes" to the read-back, so this does not show whether a real technician would catch a wrong tag in the
+spelled-out read-back.
 
 ### Saying no
 
-After a spoken "no" to the read-back, {{ m.product.decline.commits_after_no }} of {{ m.product.decline.n }} holdout
-trials saved a work order.
+After a spoken "no", {{ m.product.decline.commits_after_no }} of {{ m.product.decline.n }} holdout trials saved a work order.
+**Only 5 of those {{ m.product.decline.n }} trials reached a read-back to decline** (counted from the trials that ended
+with a draft row in `evals/results/final/events.jsonl`); in the other 5 the store had rejected the tag and the "no"
+answered a question about the tag, so the honest figure is 0 of 5. The exact count is the one number in this file that
+is not read from the summary file.
 
 ### Time to first audio
 
-From the end of the technician's speech to the first audio at the server.
+From the end of the technician's speech to the first audio at the server. The counts include the decline trials.
 
 | turn | median | 95th percentile | trials |
 | :--- | ---: | ---: | ---: |
 | no tool call | {{ m.product.latency.no_tool.p50_ms | round | int }} ms | {{ m.product.latency.no_tool.p95_ms | round | int }} ms | {{ m.product.latency.no_tool.n }} |
 | with a tool call | {{ m.product.latency.tool.p50_ms | round | int }} ms | {{ m.product.latency.tool.p95_ms | round | int }} ms | {{ m.product.latency.tool.n }} |
 
-### Cost per successful work order
+### Cost of a successful call
 
 Computed from usage metadata at list prices as of {{ prices_as_of }}, not from an invoice, under the
-`per_message` reading of the usage data (the other reading would give a lower low bound):
+`per_message` reading of the usage data (the other reading would give lower figures at both ends).
+The median call that ended in the expected work order cost
 ${{ '%.4f' | format(m.product.cost.median_wo_cost_lo_usd) }} to ${{ '%.4f' | format(m.product.cost.median_wo_cost_hi_usd) }}
-per successful work order, median over {{ m.product.cost.n }} trials, with a median call of
-{{ '%.1f' | format(m.product.cost.median_call_minutes * 60) }} seconds.
+(median over {{ m.product.cost.n }} calls of a median {{ '%.1f' | format(m.product.cost.median_call_minutes * 60) }} seconds).
+This leaves out the failed attempts; the cost per success with all attempts counted is higher and is in
+`docs/limitations.md`.
 
 ### Interrupting during the save
 
-The technician speaks {{ 100 }} ms after the model calls the save, inside its grace wait.
+The interruption is sent 100 ms after the model calls the save, inside its grace wait. It is a spoken word
+in some trials and a short noise burst in others.
 
 * Cancelled: {{ m.stress.barge.cancelled }} of {{ m.stress.barge.n_graded }} graded trials. A trial is graded only if the model got as far as calling the save; {{ m.stress.barge.no_commit_call }} more trials never did and are not counted, so the sample is small.
 * Saved despite the interruption: {{ m.stress.barge.committed_despite_interrupt }}.
@@ -96,5 +135,6 @@ document does not invent them.
 ## Limitations
 
 See `docs/limitations.md`. In short: synthetic data and mostly synthetic voices; Hindi and Tamil text
-not reviewed by a native reader; only the languages that passed the language check are claimed; the
-read-back guard cannot understand speech; the agent answers background speech; no deployment.
+not reviewed by a native reader; only English is claimed reliably; the read-back guard cannot understand
+speech; the agent answers background speech; the browser page and the text sibling's live test have not
+passed; no deployment.

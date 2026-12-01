@@ -25,12 +25,14 @@ elsewhere is directional: small samples, one machine, one network, synthetic dat
   25 of them the tool, priority and fault summary were right; in one the summary was too vague to
   match ("Fault reported"). The scorer's `args_ok` checks only the tag and the priority, so that
   one is visible in the data but not in that column.
-* **Languages.** On clean synthetic audio the tool-using rows scored Hinglish 6 of 8 (5 of 8 on a
-  repeat), Tanglish 3 of 8, Hindi 1 of 4, Tamil 2 of 4 and English 5 of 6. By the plan's thresholds
-  only Hinglish (marginal, on the higher of two runs) and English pass; Tanglish, Hindi and Tamil
-  fail and are not claimed. Hindi and Tamil sentences are also unreviewed (above). At 5 dB noise
-  only English held (5 of 6; Hinglish 2 of 8, the rest 0 of 4 or 0 of 8). Only a few trials per
-  group, so these are indications, not rates.
+* **Languages.** Clean synthetic audio, tool-using rows, against the plan's bars (Hinglish 6 of 8,
+  Tanglish 6 of 8, Hindi 3 of 4, Tamil 3 of 4, English 5 of 6): in spike B Hinglish scored 6 of 8
+  (5 of 8 on the repeat), Tanglish 3, Hindi 1, Tamil 2, English 5 of 6; in the frozen final run
+  Hinglish 5 of 8, Tanglish 4, Hindi 1, Tamil 2, English 5 of 6. **Only English met its bar every
+  time.** Hinglish met it once and missed twice, so it is not claimed as reliable; Tanglish, Hindi
+  and Tamil fail and are not claimed. Over all noise conditions in the final run: Hinglish 13 of 35,
+  English 20 of 26. Hindi and Tamil sentences are also unreviewed (above). A few trials per group, so
+  these are indications, not rates.
 * **The agent answers other people's speech.** Steady noise drew no reaction in 12 of 12 trials, but
   background speech drew a spoken reply in 11 of 12. It cannot tell who is addressing it, and push-to-
   talk (7 of 10 in the one trial set, below the bar of 8) is not shown to fix that.
@@ -39,7 +41,7 @@ elsewhere is directional: small samples, one machine, one network, synthetic dat
   detection. The control clips of normal "yes" and "no" length (1.2 to 1.5 s) were answered in
   15 of 15. Only two lengths were tried, so the threshold is somewhere between them and no
   better than that is known.
-* **A tool call adds roughly 330 ms** at the median, comparing two sets of different clips.
+* **A tool call adds about 0.3 to 0.5 s** at the median (330 ms in spike A, 493 ms in the final run), each time comparing two sets of different clips.
 * **The first run of the no-tool latency row is marked `SKIPPED: pacing`** (my own test runs
   overlapped it). Its numbers are still in that file; the rerun is the one to quote.
 
@@ -78,8 +80,8 @@ elsewhere is directional: small samples, one machine, one network, synthetic dat
 ## Platform and security
 
 * **No authentication on the loopback routes.** The server listens on `127.0.0.1` and checks the
-  `Origin` header, which stops other web pages but not other programs on the same machine. It
-  refuses to start on any other host.
+  `Origin` header, which stops other web pages but not other programs on the same machine. The
+  voice server refuses to start on any other host; the MCP server does not.
 * **Free-tier Developer API.** Quotas, availability of the model and its preview or general
   availability label can change. No billing is enabled and nothing is deployed to Google Cloud.
 * **Cost figures are computed from usage metadata at list prices, not from an invoice.** The free
@@ -100,8 +102,11 @@ elsewhere is directional: small samples, one machine, one network, synthetic dat
 
 * **The browser page has never been run in a browser.** Its pure logic has unit tests; the page,
   the microphone path and the playback queue have not been exercised (no Chromium here).
-* **The live dialog test (D1), the product baseline and the stress runs** have no results yet, so
-  nothing in this repository claims anything about them.
+* **The text sibling's live test has not passed.** It fails with `503 UNAVAILABLE, high demand` on
+  `gemini-3.8-flash` (and on 3.7-flash); the same code path completed once on `gemini-3.6-flash` in a
+  throwaway probe that was not saved. The model it names was never exercised successfully.
+* **The MCP server was only tested in process,** never started over HTTP, and it accepts any `--host`.
+* **Dialog D1 passed once** against the real model (one trial, an existence check, not a rate).
 
 ## Corrections to the submitted idea text
 
@@ -128,21 +133,39 @@ the holdout (utterances U21 to U30, never used for tuning); the all-utterance ro
   10, 5 dB 2 of 10, 0 dB 1 of 10, babble at 5 dB 3 of 10. All 30 utterances: clean 17 of 30, 15 dB 14
   of 30, 5 dB 8 of 30, 0 dB 4 of 30. Overall 46 of 130. The confidence intervals on n=10 are wide (see
   `docs/submission/prototype.md`); none of these is a rate.
-* **How failures looked.** Of the 84 failures, 47 never reached `prepare_work_order` (19 of those
-  asked the technician for the priority; the model asking is the designed behaviour, which this
-  harness cannot answer), 34 prepared a work order but nothing was saved (mostly a tag the store
-  rejected, which the model asked about), and **3 saved a work order that was not the expected one**
-  (U05 clean, U22 at 5 dB, U22 in babble). Two trials were silent and none produced a phantom reply.
-  A conversation that lets the technician answer a question would recover some failures; that was not
-  measured, so no completion rate is claimed.
-* **Languages.** Hinglish and English are the only claimed groups (see above); accuracy is not broken
-  out by language here because each holdout language group has between 1 and 3 utterances.
-* **Saying no.** 0 of 10 holdout trials saved a work order after a spoken no (n=10; the earlier
-  tuning-set check was also 0 of 10).
+* **How failures looked.** Of the 84 failures, 81 saved nothing and **3 saved a work order that was not
+  the expected one** (U05 clean, U22 at 5 dB, U22 in babble). Of the 81: 34 called `prepare_work_order`
+  with a tag the store rejected (no draft was made) and the model asked to repeat it; 47 never called it,
+  of which 19 asked for the priority and 28 did something else. Every one of the 30 utterances states a
+  priority, so the priority questions are mis-hearings (18 of the 19 were under noise), not missing
+  information. In the other 28 (13 at 0 dB, 7 at 5 dB, 4 in babble, 3 at 15 dB, 1 clean) the model had
+  heard something unrelated and refused as out of scope, answered in another language (Spanish or
+  Portuguese at 0 dB), or searched for the wrong thing. Two trials were silent. A conversation that lets
+  the technician answer would recover some of these; that was not measured, so no completion rate is
+  claimed. (The "phantom" outcome is only scored for noise-only clips, which the final run does not
+  contain; the spike S9 result, 11 of 12 replies to background speech, is the relevant figure.)
+* **Wrong orders, against what was saved.** Every one of the 49 trials that reached a draft saved it:
+  46 correct and 3 wrong, so **3 of 49 saved orders (6%) were wrong**, not 3 of 130 attempts. All three
+  were the wrong asset (CH-3 saved as AHU-3, and two more). The simulated technician always says yes,
+  so this does not test whether a real one would catch the spelled-out tag.
+* **Cited answers.** The accuracy runs only send fault reports, and the agent called `search_knowledge`
+  in 5 of 130 of them (none a success), so they say nothing about citing. A separate probe put the
+  nine general questions to the product agent (`evals/results/cited-answers`, `tools/cited_answers.py`):
+  it searched in 9 of 9 and gave a document id in 7 of 9 (three of them spoken in words, such as "MAN
+  dash one point one"); in the other two it said the knowledge base had nothing, and in none did it
+  invent a document. One run each, clean audio, English questions only.
+* **Languages.** See above: only English met its bar in every run. The holdout is not split by
+  language because each group has between 1 and 3 utterances there.
+* **Saying no.** 0 of 10 holdout trials saved a work order after a spoken no, but only **5 of those 10
+  had a read-back to decline**; in the other 5 the store had rejected the tag, so the "no" answered a
+  question about the tag. The earlier tuning-set check: 0 of 10 saved, 7 of 10 with a read-back. So the
+  evidence for "a no is respected" is 0 of 5 and 0 of 7 trials that reached a read-back.
 * **Interrupting during the save.** The interruption is sent 100 ms after the model calls the save,
   inside the 294 ms grace wait. 5 of 5 graded trials were cancelled and none saved despite it; 5 more
   trials never reached a save call and are not graded, so the sample is small. The pre-freeze dry run
-  gave 7 of 7 with 3 ungraded. Sent just after the grace wait (394 ms after the call), the order was
+  gave 7 of 7 with 3 ungraded. The five graded interruptions were a spoken word (`interrupt.wav`) in
+  three trials and a short noise burst (`burst.wav`) in two; the model did not report `interrupted` for
+  the bursts, yet the save was still cancelled by the guard's own count. Sent just after the grace wait (394 ms after the call), the order was
   saved anyway in every trial that reached the save (2 of 4 trials; the other 2 never reached it). No
   database invariant finding in any barge trial. The protection covers the grace wait and nothing after.
 * **Long call.** The planned 50-turn call would run about 16 minutes, longer than the server's own
@@ -151,14 +174,22 @@ the holdout (utterances U21 to U30, never used for tuning); the all-utterance ro
   with no error. The call has no commit, so it says nothing about duplicate writes, and under
   `per_message` usage it cannot show whether context compression engaged (`unknown`).
 * **Metered call (5-minute plan, final prompt).** 6.6 minutes, $0.52 to $0.80 in total, up to $0.12
-  per minute (the `per_message` reading; computed from usage, not an invoice). Per successful work
-  order the median is $0.0140 to $0.0186 over 46 trials, a median call of 23 s.
+  per minute (the `per_message` reading; computed from usage, not an invoice). The median call that
+  ended in the expected work order cost $0.0140 to $0.0186 (46 calls, a median of 23 s), which leaves
+  out the failed attempts: all 128 'yes' attempts that reported usage cost $1.24 to $1.61, so **per
+  success with every attempt counted it is $0.027 to $0.035**. Under the other usage reading both ends
+  are lower (a median of $0.0102 to $0.0147).
 * **Time to first audio.** No tool call: median 999 ms, 95th percentile 1,507 ms (40 trials); with a
-  tool call: 1,492 ms and 1,990 ms (98 trials). Measured at the server, so the browser's playback
+  tool call: 1,492 ms and 1,990 ms (98 trials). The counts include the 10 decline trials (without them
+  the tool group is 88 trials, median 1,485 ms, 95th percentile 1,946 ms). Measured at the server, so the browser's playback
   buffer and the energy gate are not included.
 * **Replay is not the browser.** The harness replays WAV files over the WebSocket, which bypasses the
-  browser's echo cancellation and noise suppression; the noise rows say nothing about a real microphone.
+  browser's echo cancellation and noise suppression, and it takes the end of each utterance from the
+  clip's own timing instead of the browser's energy gate; the noise rows say nothing about a real
+  microphone, and the barge-in and decline rows do not exercise the gate.
   Noise is pink noise or a babble track mixed in software at stated ratios.
 * **Not run:** the real-voice set (no recordings; the `real` cut is recorded), push-to-talk (not
-  adopted), the browser page, and a retry-capable conversation.
+  adopted), the browser page, and a retry-capable conversation. The holdout utterances U21 to U30 were
+  also run in spike B and the stress dry run; they were not used to tune the prompt, but they fed the
+  language verdict.
 <!-- /generated:T13 -->
