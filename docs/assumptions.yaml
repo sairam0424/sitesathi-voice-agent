@@ -1,0 +1,8 @@
+# Numbers that are assumed, not measured. Every value may stay null until the owner fills
+# it in; nothing downstream quotes a null. Measured figures live in docs/spike-results.md.
+usd_inr: null
+human_cost_per_min_inr:
+  low: null
+  mid: null
+  high: null
+source_note: null

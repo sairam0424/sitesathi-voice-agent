@@ -1,0 +1,8 @@
+# Limits of the idea-submission form (Hack2skill dashboard, as pasted by the user on
+# 2026-12-01): four fields of 1,024 characters each. A null limit is skipped by the test.
+sections:
+  what_is_your_idea_about: {max_chars: 1024}
+  what_problem_are_you_trying_to_solve: {max_chars: 1024}
+  technology_stack: {max_chars: 1024}
+  impact_of_your_solution: {max_chars: 1024}
+total_max_chars: null
