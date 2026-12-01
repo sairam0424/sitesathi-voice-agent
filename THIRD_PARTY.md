@@ -10,7 +10,7 @@ All five are Apache-2.0. Nothing from them is copied into this repository. If a 
 | google/adk-recipes | `252a57c445` (`core/python/adk-voice-agent`) | ADK voice agent layout |
 | google/adk-python | tag v2.15.1 (also read at `6700fc9cc2`) | ADK `run_live` and `LiveRequestQueue` behaviour |
 | googleapis/python-genai | tag v2.34.0 | Live API types and signatures |
-| google/adk-docs | commit recorded below when first consulted | `docs/live/` guidance |
+| google/adk-docs | `8ea6400b7a7f` (current main when first consulted, 2026-12-01) | `docs/live/` guidance |
 
 ## Direct dependencies (versions as resolved on 2026-12-01)
 

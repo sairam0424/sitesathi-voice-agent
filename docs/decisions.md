@@ -26,6 +26,13 @@ Generated during T1 (2026-12-01). Each line is something that was run, not somet
 *   Decision: pin `mcp<2` (resolved **mcp 1.30.0**). All three plan imports work there: `FastMCP`, `create_connected_server_and_client_session` and `streamablehttp_client`. T14 therefore uses the in-process test path. `pyproject.toml` and `uv.lock` freeze at T12, so this is settled now.
 *   `Event.model_fields` names are probed in T4 Step 1.
 
+## T1 Step 7: key probe (2026-12-01)
+
+*   The AI Studio key in `.env` is accepted by the Gemini Developer API: `models.list()` returned 65 models. The key was never printed.
+*   `models/gemini-3.8-live` **is listed** on this free-tier key. Other Live names listed: `gemini-3.8-live-extended-thinking`, `gemini-3.1-flash-live-preview`, `gemini-3.5-live-translate-preview`, `gemini-3.5-transcribe-live`. A listed model does not prove a live connection works; S1 and the T4 hello test do that.
+*   Flash names seen (first 12 of an alphabetical sort): `gemini-3.5-flash`, `gemini-3.6-flash`, `gemini-3.7-flash`, `gemini-3-flash-preview`, `gemini-3.1-flash-lite`. The text-model choice (`TEXT_MODEL`, rule in T6 Step 4) is made then from the full list.
+*   `google/adk-docs` current commit when first consulted: `8ea6400b7a7f`.
+
 ## Decisions so far
 
 *   Problem statement: PS01, use case SiteSathi (user, 2026-12-01).
