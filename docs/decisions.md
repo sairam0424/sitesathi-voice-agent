@@ -86,3 +86,58 @@ Generated during T1 (2026-12-01). Each line is something that was run, not somet
     for the CPU and can make the paced audio sender lag. The first S2 run was flagged
     `SKIPPED: pacing` (3 of 27 trials over the 100 ms limit) for that reason and was rerun on a
     quiet machine in `evals/results/spikeA-rerun`.
+
+## T5: Spike A findings (2026-12-01 to 2026-12-02)
+
+All figures are directional: small samples (n shown), one machine, one network, synthetic voices
+(macOS `say`). Raw trials are in `evals/results/spikeA` (the first full run), `spikeA-rerun`
+(S2 again) and `spikeA-extra` (the S7 control); the table is in `docs/spike-results.md`.
+
+*   **S1, connection:** 10 of 10 sessions got a model event; the median time to the first event
+    (which includes streaming the 3 s question) is 4.2 s.
+*   **S2, time to first audio without a tool (end of speech to first audio):** 27 trials, p50
+    1,164 ms, p95 1,217 ms, range 934 to 1,245 ms. The first S2 run was flagged `SKIPPED: pacing`
+    (3 of 27 trials over the 100 ms lag limit) because my own test runs overlapped it, so it was
+    rerun on a quiet machine; both runs are kept.
+*   **S3, tool turns:** p50 1,497 ms (n=20), and the first audio after the tool result comes a
+    median of 450 ms later. A tool call adds roughly 330 ms at the median.
+*   **S6, barge-in:** the model reported `interrupted` in 10 of 10 trials. The old answer's audio
+    stopped a median of 208 ms after the interruption began (n=10; one value is -84 ms, meaning the
+    last chunk before the cut had arrived 84 ms before the interruption started). The literal
+    "last model audio" is longer because the reply to the interrupt clip is counted in it; the
+    cut-off measure uses the last audio before the `interrupted` event.
+*   **S6b and the commit grace:** the time from the start of speech to the `interrupted` event has
+    p50 229 ms and p95 244 ms (n=10), so `COMMIT_GRACE_MS = min(800, max(250, ceil(244) + 50)) = 294`.
+*   **S7, very short utterances:** clips of about half a second ("haan", "hello", "nahi") produced
+    no model event at all in 40 of 40 trials, under default and tuned voice detection (the rule's
+    tuned repeat was run because `haan` answered 0 of 10). The control row S7c, on the 1.2 to
+    1.5 s "yes" and "no" clips, was answered in 15 of 15 trials (about 1.1 to 1.4 s). So the
+    threshold is a length of speech between roughly 0.6 and 1.2 s, not a broken audio path. The
+    technician's "yes" is long enough; a bare "haan" is not.
+*   **S8, language variants:** task success 11 of 20 for V1 and 12 of 20 for V2 on U01 to U20. The
+    margin rule needs 4 more, so V1 (no language code, no extra rule) is kept.
+*   **Why trials failed:** all 26 failed tool-using trials in S3 and S8 had the right tool, priority
+    and fault summary and a wrong asset tag ("AHU-3" heard as "AHU-13", "PMP-2" as "Mines-2",
+    "AHU-7" as "Luminous 7", "CH-1" as "CHM-1"). Tags spoken as letters and digits are the weak
+    point of this model on this audio.
+*   **S11, usage reporting:** over 20 turns the reported prompt totals alternate between tool and
+    no-tool turns and are not non-decreasing; no turn's increase was within 10% of the audio
+    estimate (0 of 19). By the rule `USAGE_MODE` stays `per_message`. Within each kind of turn the
+    totals do grow steadily, so the data fit neither mode cleanly; both cost bounds are therefore
+    shown. For the 5.5-minute call: per_message gives $0.257 to $0.890 in total, about $0.047 to
+    $0.163 per minute; cumulative would give $0.109 to $0.669. Computed from usage at list prices
+    as of 2026-11-30, not an invoice.
+*   **Text model:** `gemini-3.8-flash` is in the key's model list, so by the plan's rule
+    `TEXT_MODEL = "gemini-3.8-flash"`.
+
+## Prompt: where the asset tag is confirmed (2026-12-02, before any product baseline)
+
+The first draft told the model to confirm an asset tag one character at a time "before you use
+it". Spike A showed that a mis-heard tag is the one thing that goes wrong, so the confirmation
+matters, but a model that obeys "before you use it" stops and asks a question that nobody
+answers in an automated trial, and in a real call it adds a turn before every fault report. The
+sentence now sits in the voice-only part of the prompt and asks the model to spell the tag inside
+the read-back that the technician already answers with a yes or a no, and not to stop and ask
+first. This is an authoring decision made before the first product baseline; later prompt
+changes are tuning and are bounded by the plan (at most three, each kept only if the tuning
+metric does not fall).
