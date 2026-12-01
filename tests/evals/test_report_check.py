@@ -109,3 +109,22 @@ def test_trace_or_result_row_is_complete(tmp_path):
     empty = {"S4b": {"status": "ok", "n": 20, "success": 3, "metrics": {}}}
     problems = report.check(write_summary(tmp_path, empty))
     assert any("S4b" in p and "numbers" in p for p in problems)
+
+
+def test_render_keeps_small_numbers_readable_and_lists_rows_not_run(tmp_path):
+    rows = {
+        "S11": {
+            "status": "ok", "n": 20, "success": 20,
+            "metrics": {"cost_lo_usd": 0.25655, "cost_per_min_lo_usd": 0.0469, "minutes": 5.47, "p50": 1497.3},
+        },
+        "S2": {"status": "pending", "n": 0, "success": 0, "metrics": {}},
+        "S3": {"status": "pending", "n": 0, "success": 0, "metrics": {}},
+    }
+    path = write_summary(tmp_path, rows)
+
+    text = report.render([path])
+
+    assert "cost_lo_usd = 0.2566" in text and "cost_per_min_lo_usd = 0.0469" in text
+    assert "minutes = 5.47" in text and "1,497" in text
+    assert "| S2" not in text and "| S3" not in text  # not results, so not table rows
+    assert "Rows not run in this summary: S2, S3" in text

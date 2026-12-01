@@ -173,7 +173,12 @@ def _number(value: object) -> str:
     if isinstance(value, bool):
         return "yes" if value else "no"
     if isinstance(value, float):
-        return f"{value:,.0f}" if abs(value) >= 100 else f"{value:.1f}"
+        size = abs(value)
+        if size >= 100:
+            return f"{value:,.0f}"
+        if size >= 10:
+            return f"{value:.1f}"
+        return f"{value:.2f}" if size >= 1 else f"{value:.4f}"
     return "" if value is None else str(value)
 
 
@@ -215,8 +220,12 @@ def render(summary_paths: Sequence[str]) -> str:
     for summary_path in summary_paths:
         summary = json.loads(Path(summary_path).read_text(encoding="utf-8"))
         out += [f"## {summary.get('suite', 'suite')} ({summary_path})", ""]
-        out += _table(summary["rows"]) + [""]
-        extra = _other_figures(summary["rows"])
+        measured = {k: v for k, v in summary["rows"].items() if v.get("status") != "pending"}
+        not_run = [k for k, v in summary["rows"].items() if v.get("status") == "pending"]
+        out += _table(measured) + [""]
+        if not_run:
+            out += ["Rows not run in this summary: " + ", ".join(not_run), ""]
+        extra = _other_figures(measured)
         out += (["Other figures:", ""] + extra + [""]) if extra else []
     out += ["## Not ours: external references", ""]
     out += [
