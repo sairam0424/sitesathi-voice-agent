@@ -1,6 +1,7 @@
 """Constants and environment loading shared by the whole project."""
 
 import os
+from pathlib import Path
 
 from dotenv import load_dotenv
 
@@ -51,6 +52,7 @@ PRICES_USD_PER_M = {
     "text_out": 4.5,
 }
 
+ENV_PATH = Path(__file__).resolve().parents[2] / ".env"  # never a .env found in a parent directory
 _TRUE_LIKE = {"1", "true", "yes"}
 _FORBIDDEN_FLAGS = ("GOOGLE_GENAI_USE_ENTERPRISE", "GOOGLE_GENAI_USE_VERTEXAI")
 
@@ -62,7 +64,7 @@ def load_env() -> None:
     flag that would switch the SDK to Agent Platform (Vertex) is an error, not a
     setting. Nothing here prints a value.
     """
-    load_dotenv()
+    load_dotenv(ENV_PATH)
     for name in _FORBIDDEN_FLAGS:
         if os.environ.get(name, "").strip().lower() in _TRUE_LIKE:
             raise RuntimeError(

@@ -1,7 +1,7 @@
 [project]
 name = "gva"
 version = "0.1.0"
-description = "Add your description here"
+description = "A voice co-pilot for facility technicians on the Gemini Live API (hackathon prototype)"
 readme = "README.md"
 authors = [
     { name = "sairam0424", email = "uggesairam0000@gmail.com" }
@@ -18,9 +18,6 @@ dependencies = [
     "uvicorn>=0.55.0",
     "websockets>=15.0.1",
 ]
-
-[project.scripts]
-gva = "gva:main"
 
 [build-system]
 requires = ["uv_build>=0.10.7,<0.11.0"]

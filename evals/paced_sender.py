@@ -38,7 +38,7 @@ async def send_wav(
     of the user's turn; in push-to-talk mode the same moments become manual activity
     start and end. Silence follows the clip for `tail_silence_ms` so the model's own
     end-of-speech detection can fire. `pacing_ok` is False if any send ran later than
-    its slot by more than 20 ms.
+    its slot by more than LAG_LIMIT_S (100 ms).
     """
     chunks = list(wav_to_pcm_chunks(wav_path))
     chunks += [bytes(CHUNK_BYTES)] * (tail_silence_ms // 40)

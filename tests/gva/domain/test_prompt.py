@@ -56,7 +56,7 @@ def test_load_prompt_strips_audio_only_blocks_and_applies_language_rule():
     for marker in MARKERS:
         assert marker not in voice and marker not in text
     assert "one character at a time" not in text  # voice-only rule removed
-    assert "Shall I save it" not in text
+    assert "exactly as the readback field" not in text  # the voice-only read-back wording
     assert voice.startswith("LANGUAGE: mirror")
 
     ruled = domain_tools.load_prompt(audio=True, language_rule=LANGUAGE_RULE)

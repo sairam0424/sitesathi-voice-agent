@@ -22,3 +22,20 @@ def test_load_env_rejects_vertex_flags(monkeypatch):
             monkeypatch.setenv(name, value)
             config.load_env()  # explicit "off" values are allowed
         monkeypatch.delenv(name, raising=False)
+
+
+def test_load_env_reads_only_the_repository_env_file(monkeypatch, tmp_path):
+    # load_dotenv() with no path searches the current directory and every parent, so a stray
+    # .env higher up could silently supply a different key. The path must be the repository's.
+    from pathlib import Path
+
+    seen = []
+    monkeypatch.setattr(config, "load_dotenv", lambda path=None, **kwargs: seen.append(path) or False)
+    for name in FLAGS:
+        monkeypatch.delenv(name, raising=False)
+    monkeypatch.chdir(tmp_path)
+
+    config.load_env()
+
+    assert seen == [config.ENV_PATH]
+    assert config.ENV_PATH == Path(config.__file__).resolve().parents[2] / ".env"

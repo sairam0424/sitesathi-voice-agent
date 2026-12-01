@@ -139,11 +139,15 @@ function connect(ptt) {
   const ws = new WebSocket(scheme + "://" + location.host + "/run_live?" + query);
   ws.binaryType = "arraybuffer";
   ws.onmessage = (event) => {
+    if (ws !== state.ws) return; // a socket that has been replaced by a restart
     const msg = typeof event.data === "string" ? JSON.parse(event.data) : event.data;
+    if (msg instanceof ArrayBuffer) $("noreply").hidden = true; // a late reply clears the notice
     if (msg.type === "ready") overlay.setStatus("Connected (" + msg.model + ")");
     handleServerMessage(msg, state.player, overlay, timer);
   };
   ws.onclose = (event) => {
+    // After a restart the old socket closes late: it must not reset the new session's controls.
+    if (state.ws !== ws && state.ws !== null) return;
     overlay.setStatus(event.code === 1000 ? "Session ended" : "Disconnected (code " + event.code + ")");
     $("start").disabled = false;
     $("start").textContent = "Start";
