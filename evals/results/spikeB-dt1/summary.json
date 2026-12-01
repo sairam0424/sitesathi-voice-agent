@@ -1,0 +1,137 @@
+{
+ "cuts": [],
+ "rows": {
+  "DT1": {
+   "fingerprints": [
+    "0d52583da5a10ab49e40bb428453b4a0a61640fe5a6759d25ee6a7329bc6095a"
+   ],
+   "metrics": {
+    "turn_completes": 2
+   },
+   "n": 1,
+   "status": "ok",
+   "success": 1,
+   "trace": [
+    [
+     "tool_call",
+     6332,
+     "prepare_fault"
+    ],
+    [
+     "tool_result",
+     6339,
+     "prepare_fault"
+    ],
+    [
+     "audio",
+     6802,
+     20
+    ],
+    [
+     "turn_complete",
+     13524,
+     null
+    ],
+    [
+     "tool_call",
+     15800,
+     "commit_fault"
+    ],
+    [
+     "tool_result",
+     15801,
+     "commit_fault"
+    ],
+    [
+     "audio",
+     16176,
+     12
+    ],
+    [
+     "turn_complete",
+     18542,
+     null
+    ]
+   ]
+  },
+  "S13.BLOCKING": {
+   "fingerprints": [],
+   "metrics": {},
+   "n": 0,
+   "status": "pending",
+   "success": 0
+  },
+  "S13.NON_BLOCKING": {
+   "fingerprints": [],
+   "metrics": {},
+   "n": 0,
+   "status": "pending",
+   "success": 0
+  },
+  "S13.unset": {
+   "fingerprints": [],
+   "metrics": {},
+   "n": 0,
+   "status": "pending",
+   "success": 0
+  },
+  "S4S5.clean": {
+   "fingerprints": [],
+   "metrics": {},
+   "n": 0,
+   "status": "pending",
+   "success": 0
+  },
+  "S4S5.clean.repeat": {
+   "fingerprints": [],
+   "metrics": {},
+   "n": 0,
+   "status": "pending",
+   "success": 0
+  },
+  "S4S5.real": {
+   "fingerprints": [],
+   "metrics": {},
+   "n": 0,
+   "status": "SKIPPED: no recordings of the twin utterances",
+   "success": 0
+  },
+  "S4S5.snr5": {
+   "fingerprints": [],
+   "metrics": {},
+   "n": 0,
+   "status": "pending",
+   "success": 0
+  },
+  "S4b": {
+   "fingerprints": [],
+   "metrics": {},
+   "n": 0,
+   "status": "pending",
+   "success": 0
+  },
+  "S9": {
+   "fingerprints": [],
+   "metrics": {},
+   "n": 0,
+   "status": "pending",
+   "success": 0
+  },
+  "S9b": {
+   "fingerprints": [],
+   "metrics": {},
+   "n": 0,
+   "status": "pending",
+   "success": 0
+  },
+  "SC": {
+   "fingerprints": [],
+   "metrics": {},
+   "n": 0,
+   "status": "pending",
+   "success": 0
+  }
+ },
+ "schema": 1,
+ "suite": "spike_b"
+}

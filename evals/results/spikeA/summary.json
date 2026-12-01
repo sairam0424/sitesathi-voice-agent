@@ -1,0 +1,555 @@
+{
+ "cuts": [],
+ "rows": {
+  "S1": {
+   "fingerprints": [
+    "97da11375d7f08179cb1d53c56c57f8f5d02d20af873cf6b65bd04a4d3d3d42f"
+   ],
+   "metrics": {
+    "indicative": true,
+    "max": 4292.579208966345,
+    "min": 4222.502332995646,
+    "p50": 4236.694624996744,
+    "p95": 4292.579208966345,
+    "values_n": 10
+   },
+   "n": 10,
+   "status": "ok",
+   "success": 10
+  },
+  "S11": {
+   "fingerprints": [
+    "954fd2337c256aef63acb8e484c8c81cb50b6fba1153c45e8864571cae044394"
+   ],
+   "metrics": {
+    "cost_hi_usd": 0.8903939192411296,
+    "cost_lo_usd": 0.25655175,
+    "cost_per_min_hi_usd": 0.16281751986200405,
+    "cost_per_min_lo_usd": 0.04691307830006054,
+    "minutes": 5.468661603467384,
+    "turns_completed": 20
+   },
+   "n": 20,
+   "result": {
+    "basis": "computed from usage_metadata at list prices as of 2026-11-30, not an invoice",
+    "cost_hi_usd": 0.8903939192411296,
+    "cost_lo_usd": 0.25655175,
+    "cost_per_min_hi_usd": 0.16281751986200405,
+    "cost_per_min_lo_usd": 0.04691307830006054,
+    "cost_under_both_modes_usd": {
+     "cumulative": [
+      0.1088865,
+      0.6688265497613262
+     ],
+     "per_message": [
+      0.25655175,
+      0.8903939192411296
+     ]
+    },
+    "fingerprint": "954fd2337c256aef63acb8e484c8c81cb50b6fba1153c45e8864571cae044394",
+    "minutes": 5.468661603467384,
+    "turns": [
+     {
+      "clip": "general/G01.wav",
+      "completed": true,
+      "index": 0,
+      "out_audio_s": 3.18,
+      "output_tokens": 172,
+      "prev_out_s": 0.0,
+      "prompt_total": 785,
+      "sent_s": 10.5273125,
+      "tool_calls": 0,
+      "usage_events": 1
+     },
+     {
+      "clip": "clean/U01.wav",
+      "completed": true,
+      "index": 1,
+      "out_audio_s": 3.36,
+      "output_tokens": 224,
+      "prev_out_s": 3.18,
+      "prompt_total": 2235,
+      "sent_s": 12.671125,
+      "tool_calls": 1,
+      "usage_events": 1
+     },
+     {
+      "clip": "general/G02.wav",
+      "completed": true,
+      "index": 2,
+      "out_audio_s": 6.400041666666667,
+      "output_tokens": 205,
+      "prev_out_s": 3.36,
+      "prompt_total": 1277,
+      "sent_s": 10.4435625,
+      "tool_calls": 0,
+      "usage_events": 1
+     },
+     {
+      "clip": "clean/U02.wav",
+      "completed": true,
+      "index": 3,
+      "out_audio_s": 3.600041666666667,
+      "output_tokens": 245,
+      "prev_out_s": 6.400041666666667,
+      "prompt_total": 3305,
+      "sent_s": 11.9845625,
+      "tool_calls": 1,
+      "usage_events": 1
+     },
+     {
+      "clip": "general/G03.wav",
+      "completed": true,
+      "index": 4,
+      "out_audio_s": 5.480041666666667,
+      "output_tokens": 184,
+      "prev_out_s": 3.600041666666667,
+      "prompt_total": 1816,
+      "sent_s": 10.16725,
+      "tool_calls": 0,
+      "usage_events": 1
+     },
+     {
+      "clip": "clean/U03.wav",
+      "completed": true,
+      "index": 5,
+      "out_audio_s": 3.5200416666666667,
+      "output_tokens": 283,
+      "prev_out_s": 5.480041666666667,
+      "prompt_total": 4501,
+      "sent_s": 14.179625,
+      "tool_calls": 1,
+      "usage_events": 1
+     },
+     {
+      "clip": "general/G04.wav",
+      "completed": true,
+      "index": 6,
+      "out_audio_s": 5.62,
+      "output_tokens": 192,
+      "prev_out_s": 3.5200416666666667,
+      "prompt_total": 2412,
+      "sent_s": 10.597,
+      "tool_calls": 0,
+      "usage_events": 1
+     },
+     {
+      "clip": "clean/U04.wav",
+      "completed": true,
+      "index": 7,
+      "out_audio_s": 3.4000416666666666,
+      "output_tokens": 167,
+      "prev_out_s": 5.62,
+      "prompt_total": 5581,
+      "sent_s": 12.41575,
+      "tool_calls": 1,
+      "usage_events": 1
+     },
+     {
+      "clip": "general/G05.wav",
+      "completed": true,
+      "index": 8,
+      "out_audio_s": 4.960041666666666,
+      "output_tokens": 175,
+      "prev_out_s": 3.4000416666666666,
+      "prompt_total": 2943,
+      "sent_s": 9.7934375,
+      "tool_calls": 0,
+      "usage_events": 1
+     },
+     {
+      "clip": "clean/U05.wav",
+      "completed": true,
+      "index": 9,
+      "out_audio_s": 5.03,
+      "output_tokens": 310,
+      "prev_out_s": 4.960041666666666,
+      "prompt_total": 3138,
+      "sent_s": 9.768625,
+      "tool_calls": 0,
+      "usage_events": 1
+     },
+     {
+      "clip": "general/G06.wav",
+      "completed": true,
+      "index": 10,
+      "out_audio_s": 6.38,
+      "output_tokens": 302,
+      "prev_out_s": 5.03,
+      "prompt_total": 3388,
+      "sent_s": 10.643437500000001,
+      "tool_calls": 0,
+      "usage_events": 1
+     },
+     {
+      "clip": "clean/U06.wav",
+      "completed": true,
+      "index": 11,
+      "out_audio_s": 3.430041666666667,
+      "output_tokens": 240,
+      "prev_out_s": 6.38,
+      "prompt_total": 7494,
+      "sent_s": 12.355875000000001,
+      "tool_calls": 1,
+      "usage_events": 1
+     },
+     {
+      "clip": "general/G07.wav",
+      "completed": true,
+      "index": 12,
+      "out_audio_s": 4.2800416666666665,
+      "output_tokens": 169,
+      "prev_out_s": 3.430041666666667,
+      "prompt_total": 3924,
+      "sent_s": 10.3646875,
+      "tool_calls": 0,
+      "usage_events": 1
+     },
+     {
+      "clip": "clean/U07.wav",
+      "completed": true,
+      "index": 13,
+      "out_audio_s": 3.96,
+      "output_tokens": 202,
+      "prev_out_s": 4.2800416666666665,
+      "prompt_total": 8542,
+      "sent_s": 11.901875,
+      "tool_calls": 1,
+      "usage_events": 1
+     },
+     {
+      "clip": "general/G08.wav",
+      "completed": true,
+      "index": 14,
+      "out_audio_s": 5.63,
+      "output_tokens": 222,
+      "prev_out_s": 3.96,
+      "prompt_total": 4443,
+      "sent_s": 10.5505625,
+      "tool_calls": 0,
+      "usage_events": 1
+     },
+     {
+      "clip": "clean/U08.wav",
+      "completed": true,
+      "index": 15,
+      "out_audio_s": 3.52,
+      "output_tokens": 186,
+      "prev_out_s": 5.63,
+      "prompt_total": 9612,
+      "sent_s": 12.108125000000001,
+      "tool_calls": 1,
+      "usage_events": 1
+     },
+     {
+      "clip": "general/G09.wav",
+      "completed": true,
+      "index": 16,
+      "out_audio_s": 6.260041666666667,
+      "output_tokens": 212,
+      "prev_out_s": 3.52,
+      "prompt_total": 4970,
+      "sent_s": 10.211375,
+      "tool_calls": 0,
+      "usage_events": 1
+     },
+     {
+      "clip": "clean/U09.wav",
+      "completed": true,
+      "index": 17,
+      "out_audio_s": 3.4000416666666666,
+      "output_tokens": 192,
+      "prev_out_s": 6.260041666666667,
+      "prompt_total": 10794,
+      "sent_s": 12.739,
+      "tool_calls": 1,
+      "usage_events": 1
+     },
+     {
+      "clip": "general/G01.wav",
+      "completed": true,
+      "index": 18,
+      "out_audio_s": 3.23,
+      "output_tokens": 155,
+      "prev_out_s": 3.4000416666666666,
+      "prompt_total": 5554,
+      "sent_s": 10.5273125,
+      "tool_calls": 0,
+      "usage_events": 1
+     },
+     {
+      "clip": "clean/U10.wav",
+      "completed": true,
+      "index": 19,
+      "out_audio_s": 6.520041666666667,
+      "output_tokens": 249,
+      "prev_out_s": 3.23,
+      "prompt_total": 5719,
+      "sent_s": 10.230062499999999,
+      "tool_calls": 0,
+      "usage_events": 1
+     }
+    ],
+    "usage_mode": "per_message",
+    "usage_mode_detail": {
+     "all_within_tolerance": false,
+     "checks": [
+      {
+       "estimate": 396.278125,
+       "increase": 1450,
+       "within": false
+      },
+      {
+       "estimate": 345.0890625,
+       "increase": -958,
+       "within": false
+      },
+      {
+       "estimate": 459.61510416666664,
+       "increase": 2028,
+       "within": false
+      },
+      {
+       "estimate": 344.18229166666663,
+       "increase": -1489,
+       "within": false
+      },
+      {
+       "estimate": 491.4916666666667,
+       "increase": 2685,
+       "within": false
+      },
+      {
+       "estimate": 352.9260416666666,
+       "increase": -2089,
+       "within": false
+      },
+      {
+       "estimate": 450.89375,
+       "increase": 3169,
+       "within": false
+      },
+      {
+       "estimate": 329.83697916666665,
+       "increase": -2638,
+       "within": false
+      },
+      {
+       "estimate": 368.21666666666664,
+       "increase": 195,
+       "within": false
+      },
+      {
+       "estimate": 391.83593750000006,
+       "increase": 250,
+       "within": false
+      },
+      {
+       "estimate": 468.396875,
+       "increase": 4106,
+       "within": false
+      },
+      {
+       "estimate": 344.86822916666665,
+       "increase": -3570,
+       "within": false
+      },
+      {
+       "estimate": 404.54791666666665,
+       "increase": 4618,
+       "within": false
+      },
+      {
+       "estimate": 362.76406249999997,
+       "increase": -4099,
+       "within": false
+      },
+      {
+       "estimate": 443.453125,
+       "increase": 5169,
+       "within": false
+      },
+      {
+       "estimate": 343.284375,
+       "increase": -4642,
+       "within": false
+      },
+      {
+       "estimate": 474.9760416666667,
+       "increase": 5824,
+       "within": false
+      },
+      {
+       "estimate": 348.18385416666666,
+       "increase": -5240,
+       "within": false
+      },
+      {
+       "estimate": 336.5015625,
+       "increase": 165,
+       "within": false
+      }
+     ],
+     "non_decreasing": false,
+     "turns_checked": 19,
+     "turns_within_tolerance": 0
+    }
+   },
+   "status": "ok",
+   "success": 20
+  },
+  "S2": {
+   "fingerprints": [
+    "97da11375d7f08179cb1d53c56c57f8f5d02d20af873cf6b65bd04a4d3d3d42f"
+   ],
+   "metrics": {
+    "indicative": true,
+    "max": 1340.2532920008525,
+    "min": 931.5629999618977,
+    "p50": 1165.1021249126643,
+    "p95": 1265.8395420294255,
+    "values_n": 27
+   },
+   "n": 27,
+   "status": "SKIPPED: pacing",
+   "success": 27
+  },
+  "S3": {
+   "fingerprints": [
+    "954fd2337c256aef63acb8e484c8c81cb50b6fba1153c45e8864571cae044394"
+   ],
+   "metrics": {
+    "answer_after_tool_max": 694.0341250738129,
+    "answer_after_tool_min": 358.7264169473201,
+    "answer_after_tool_n": 20,
+    "answer_after_tool_p50": 450.38895891048014,
+    "answer_after_tool_p95": 545.6508330535144,
+    "indicative": true,
+    "max": 1758.0987500259653,
+    "min": 1354.8228329746053,
+    "p50": 1497.267333092168,
+    "p95": 1737.4334159540012,
+    "values_n": 20
+   },
+   "n": 20,
+   "status": "ok",
+   "success": 11
+  },
+  "S6": {
+   "fingerprints": [
+    "97da11375d7f08179cb1d53c56c57f8f5d02d20af873cf6b65bd04a4d3d3d42f"
+   ],
+   "metrics": {
+    "indicative": true,
+    "interrupted_seen": 10,
+    "max": 242.35333409160376,
+    "min": -84.14554200135171,
+    "p50": 207.74641598109156,
+    "p95": 242.35333409160376,
+    "to_last_audio_max": 242.35333409160376,
+    "to_last_audio_min": -84.14554200135171,
+    "to_last_audio_n": 10,
+    "to_last_audio_p50": 207.74641598109156,
+    "to_last_audio_p95": 242.35333409160376,
+    "values_n": 10
+   },
+   "n": 10,
+   "status": "ok",
+   "success": 10
+  },
+  "S6b": {
+   "fingerprints": [
+    "97da11375d7f08179cb1d53c56c57f8f5d02d20af873cf6b65bd04a4d3d3d42f"
+   ],
+   "metrics": {
+    "indicative": true,
+    "max": 243.68504201993346,
+    "min": 224.6712080668658,
+    "p50": 229.30908401031047,
+    "p95": 243.68504201993346,
+    "values_n": 10
+   },
+   "n": 10,
+   "status": "ok",
+   "success": 10
+  },
+  "S7.haan": {
+   "fingerprints": [
+    "97da11375d7f08179cb1d53c56c57f8f5d02d20af873cf6b65bd04a4d3d3d42f"
+   ],
+   "metrics": {
+    "responds": 0
+   },
+   "n": 10,
+   "status": "ok",
+   "success": 0
+  },
+  "S7.haan.tuned": {
+   "fingerprints": [
+    "cbb4756067620bf233197d71812d1f1186843ee8e370afbec954fc3b97655d74"
+   ],
+   "metrics": {
+    "responds": 0
+   },
+   "n": 10,
+   "status": "ok",
+   "success": 0
+  },
+  "S7.hello": {
+   "fingerprints": [
+    "97da11375d7f08179cb1d53c56c57f8f5d02d20af873cf6b65bd04a4d3d3d42f"
+   ],
+   "metrics": {
+    "responds": 0
+   },
+   "n": 10,
+   "status": "ok",
+   "success": 0
+  },
+  "S7.nahi": {
+   "fingerprints": [
+    "97da11375d7f08179cb1d53c56c57f8f5d02d20af873cf6b65bd04a4d3d3d42f"
+   ],
+   "metrics": {
+    "responds": 0
+   },
+   "n": 10,
+   "status": "ok",
+   "success": 0
+  },
+  "S8.V1": {
+   "fingerprints": [
+    "954fd2337c256aef63acb8e484c8c81cb50b6fba1153c45e8864571cae044394"
+   ],
+   "metrics": {
+    "indicative": true,
+    "max": 1797.4267918616533,
+    "min": 1399.0308339707553,
+    "p50": 1561.129208886996,
+    "p95": 1716.560917091556,
+    "values_n": 20
+   },
+   "n": 20,
+   "status": "ok",
+   "success": 11
+  },
+  "S8.V2": {
+   "fingerprints": [
+    "f8b98bffdbcc17874be34f7c29ab9d6f542a3f8d0992f968a7a16e595da584cb"
+   ],
+   "metrics": {
+    "indicative": true,
+    "max": 1920.0160838663578,
+    "min": 1346.3210000190884,
+    "p50": 1514.6019589155912,
+    "p95": 1912.4700418906286,
+    "values_n": 20
+   },
+   "n": 20,
+   "status": "ok",
+   "success": 12
+  }
+ },
+ "schema": 1,
+ "suite": "spike_a"
+}

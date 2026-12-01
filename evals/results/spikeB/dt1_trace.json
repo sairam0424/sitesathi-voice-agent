@@ -1,0 +1,22 @@
+[
+ [
+  "tool_call",
+  6308,
+  "prepare_fault"
+ ],
+ [
+  "tool_result",
+  6310,
+  "prepare_fault"
+ ],
+ [
+  "audio",
+  6798,
+  14
+ ],
+ [
+  "turn_complete",
+  11328,
+  null
+ ]
+]

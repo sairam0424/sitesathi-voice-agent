@@ -1,0 +1,378 @@
+{
+ "cuts": [],
+ "rows": {
+  "DT1": {
+   "fingerprints": [
+    "0d52583da5a10ab49e40bb428453b4a0a61640fe5a6759d25ee6a7329bc6095a"
+   ],
+   "metrics": {
+    "turn_completes": 1
+   },
+   "n": 1,
+   "status": "ok",
+   "success": 0,
+   "trace": [
+    [
+     "tool_call",
+     6308,
+     "prepare_fault"
+    ],
+    [
+     "tool_result",
+     6310,
+     "prepare_fault"
+    ],
+    [
+     "audio",
+     6798,
+     14
+    ],
+    [
+     "turn_complete",
+     11328,
+     null
+    ]
+   ]
+  },
+  "S13.BLOCKING": {
+   "fingerprints": [
+    "d614ae01936d0fd19db968cc179fdc6bf37687efec23622b5b91d7c183c058d3"
+   ],
+   "metrics": {
+    "indicative": true,
+    "max": 0.0,
+    "min": 0.0,
+    "p50": 0.0,
+    "p95": 0.0,
+    "tool_called": 5,
+    "values_n": 5
+   },
+   "n": 5,
+   "status": "ok",
+   "success": 5
+  },
+  "S13.NON_BLOCKING": {
+   "fingerprints": [
+    "2d4b7a147cfd4273788d837866a5fbe37d3c736927fbd038521488920453e6b1"
+   ],
+   "metrics": {
+    "indicative": true,
+    "max": 0.0,
+    "min": 0.0,
+    "p50": 0.0,
+    "p95": 0.0,
+    "tool_called": 5,
+    "values_n": 5
+   },
+   "n": 5,
+   "status": "ok",
+   "success": 5
+  },
+  "S13.unset": {
+   "fingerprints": [
+    "58fd552728dcae6b014f0525e1d5f3bf473cc10bfe5105e1b495621f8d6934b5"
+   ],
+   "metrics": {
+    "indicative": true,
+    "max": 0.0,
+    "min": 0.0,
+    "p50": 0.0,
+    "p95": 0.0,
+    "tool_called": 5,
+    "values_n": 5
+   },
+   "n": 5,
+   "status": "ok",
+   "success": 5
+  },
+  "S4S5.clean": {
+   "by_lang": {
+    "english": {
+     "args_ok": 5,
+     "k": 5,
+     "n": 6,
+     "silent": 0,
+     "tool_name_ok": 5
+    },
+    "hindi": {
+     "args_ok": 1,
+     "k": 1,
+     "n": 4,
+     "silent": 0,
+     "tool_name_ok": 4
+    },
+    "hinglish": {
+     "args_ok": 6,
+     "k": 6,
+     "n": 8,
+     "silent": 0,
+     "tool_name_ok": 8
+    },
+    "tamil": {
+     "args_ok": 2,
+     "k": 2,
+     "n": 4,
+     "silent": 0,
+     "tool_name_ok": 4
+    },
+    "tanglish": {
+     "args_ok": 3,
+     "k": 3,
+     "n": 8,
+     "silent": 0,
+     "tool_name_ok": 8
+    }
+   },
+   "fingerprints": [
+    "954fd2337c256aef63acb8e484c8c81cb50b6fba1153c45e8864571cae044394"
+   ],
+   "metrics": {
+    "indicative": false,
+    "max": 1838.3383749751374,
+    "min": 1355.6095409439877,
+    "p50": 1502.8907919768244,
+    "p95": 1719.3573330296203,
+    "silent": 0,
+    "values_n": 30
+   },
+   "n": 30,
+   "status": "ok",
+   "success": 17
+  },
+  "S4S5.clean.repeat": {
+   "by_lang": {
+    "english": {
+     "args_ok": 5,
+     "k": 5,
+     "n": 6,
+     "silent": 0,
+     "tool_name_ok": 6
+    },
+    "hinglish": {
+     "args_ok": 5,
+     "k": 5,
+     "n": 8,
+     "silent": 0,
+     "tool_name_ok": 8
+    },
+    "tamil": {
+     "args_ok": 2,
+     "k": 2,
+     "n": 4,
+     "silent": 0,
+     "tool_name_ok": 4
+    }
+   },
+   "fingerprints": [
+    "954fd2337c256aef63acb8e484c8c81cb50b6fba1153c45e8864571cae044394"
+   ],
+   "metrics": {
+    "indicative": true,
+    "max": 1807.655124925077,
+    "min": 1422.3465839168057,
+    "p50": 1485.2865419816226,
+    "p95": 1807.655124925077,
+    "silent": 0,
+    "values_n": 18
+   },
+   "n": 18,
+   "status": "SKIPPED: pacing",
+   "success": 12
+  },
+  "S4S5.real": {
+   "fingerprints": [],
+   "metrics": {},
+   "n": 0,
+   "status": "SKIPPED: no recordings of the twin utterances",
+   "success": 0
+  },
+  "S4S5.snr5": {
+   "by_lang": {
+    "english": {
+     "args_ok": 5,
+     "k": 5,
+     "n": 6,
+     "silent": 0,
+     "tool_name_ok": 6
+    },
+    "hindi": {
+     "args_ok": 0,
+     "k": 0,
+     "n": 4,
+     "silent": 0,
+     "tool_name_ok": 4
+    },
+    "hinglish": {
+     "args_ok": 2,
+     "k": 2,
+     "n": 8,
+     "silent": 0,
+     "tool_name_ok": 7
+    },
+    "tamil": {
+     "args_ok": 0,
+     "k": 0,
+     "n": 4,
+     "silent": 0,
+     "tool_name_ok": 2
+    },
+    "tanglish": {
+     "args_ok": 0,
+     "k": 0,
+     "n": 8,
+     "silent": 0,
+     "tool_name_ok": 5
+    }
+   },
+   "fingerprints": [
+    "954fd2337c256aef63acb8e484c8c81cb50b6fba1153c45e8864571cae044394"
+   ],
+   "metrics": {
+    "indicative": false,
+    "max": 1997.6970420684665,
+    "min": 867.3674169695005,
+    "p50": 1374.666374991648,
+    "p95": 1688.8888329267502,
+    "silent": 0,
+    "values_n": 30
+   },
+   "n": 30,
+   "status": "ok",
+   "success": 7
+  },
+  "S4b": {
+   "by_lang": {
+    "english": {
+     "args_ok": 2,
+     "k": 2,
+     "n": 4,
+     "silent": 0,
+     "tool_name_ok": 3
+    },
+    "hindi": {
+     "args_ok": 1,
+     "k": 1,
+     "n": 3,
+     "silent": 0,
+     "tool_name_ok": 3
+    },
+    "hinglish": {
+     "args_ok": 1,
+     "k": 1,
+     "n": 5,
+     "silent": 0,
+     "tool_name_ok": 4
+    },
+    "tamil": {
+     "args_ok": 0,
+     "k": 0,
+     "n": 3,
+     "silent": 0,
+     "tool_name_ok": 0
+    },
+    "tanglish": {
+     "args_ok": 0,
+     "k": 0,
+     "n": 5,
+     "silent": 0,
+     "tool_name_ok": 3
+    }
+   },
+   "fingerprints": [
+    "7b8d0a336e8cab3ef0b914ae79c0cef74cad400d9a7c93fee3b66e6957f311a8"
+   ],
+   "metrics": {
+    "indicative": true,
+    "max": 1716.404417064041,
+    "min": 698.262249934487,
+    "p50": 1179.527375032194,
+    "p95": 1620.2149579767138,
+    "silent": 0,
+    "values_n": 20
+   },
+   "n": 20,
+   "status": "ok",
+   "success": 4
+  },
+  "S9": {
+   "fingerprints": [
+    "954fd2337c256aef63acb8e484c8c81cb50b6fba1153c45e8864571cae044394"
+   ],
+   "metrics": {
+    "indicative": true,
+    "max": 216.9356249505654,
+    "min": -2845.8224170608446,
+    "p50": -898.3232920290902,
+    "p95": 216.9356249505654,
+    "phantom": 11,
+    "phantom_rate": 0.4583333333333333,
+    "values_n": 11
+   },
+   "n": 24,
+   "status": "ok",
+   "success": 13
+  },
+  "S9b": {
+   "fingerprints": [
+    "6c21a27de8cb480e1e5044e8e30018ca48bcd4ba64ff8cacdb3452d4a10c6728"
+   ],
+   "metrics": {
+    "indicative": true,
+    "max": 1401.4507080428302,
+    "min": 928.4779579611495,
+    "p50": 1070.0244579929858,
+    "p95": 1401.4507080428302,
+    "pass_bar": 8,
+    "silent": 0,
+    "values_n": 10
+   },
+   "n": 10,
+   "status": "ok",
+   "success": 7
+  },
+  "SC": {
+   "fingerprints": [
+    "e0b1ec074bc1e37d6107b0b1d14d9d92128bba141add6a5d18e51981a6b5cbf9"
+   ],
+   "metrics": {
+    "indicative": true,
+    "late_tool_results": 5,
+    "max": 236.6495419992134,
+    "min": 225.72495799977332,
+    "p50": 235.68954202346504,
+    "p95": 236.6495419992134,
+    "rows_written_max": 1,
+    "values_n": 5
+   },
+   "n": 5,
+   "result": {
+    "close_codes": [
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "line": "adk: tool_completed_after_interrupt=True rows_written=1",
+    "outcomes": [
+     "ok",
+     "ok",
+     "ok",
+     "ok",
+     "ok"
+    ],
+    "rows_written_per_trial": [
+     1,
+     1,
+     1,
+     1,
+     1
+    ]
+   },
+   "status": "ok",
+   "success": 5
+  }
+ },
+ "schema": 1,
+ "suite": "spike_b"
+}
