@@ -4,6 +4,7 @@ Nothing here reads a transcript. What the voice agent said can sound right and b
 wrong; what is in the work-order table cannot.
 """
 
+import sqlite3
 from collections.abc import Sequence
 from dataclasses import dataclass
 
@@ -147,3 +148,22 @@ def score_trial(
         stale_drafts=stale,
         cite_hit=any(cite in set(search_hits) for cite in expected.cite_ids),
     )
+
+
+def check_invariants(db_path: str) -> list[str]:
+    """Findings about the work-order tables: more than one open work order for one draft,
+    or a COMMITTED draft with no work order at all. An empty list means clean."""
+    conn = sqlite3.connect(db_path)
+    try:
+        duplicates = conn.execute(
+            "SELECT draft_id, COUNT(*) FROM work_orders WHERE status = 'OPEN' "
+            "GROUP BY draft_id HAVING COUNT(*) > 1 ORDER BY draft_id"
+        ).fetchall()
+        orphans = conn.execute(
+            "SELECT d.draft_id FROM drafts d LEFT JOIN work_orders w ON w.draft_id = d.draft_id "
+            "WHERE d.status = 'COMMITTED' AND w.wo_id IS NULL ORDER BY d.draft_id"
+        ).fetchall()
+    finally:
+        conn.close()
+    findings = [f"draft {draft}: {count} open work orders" for draft, count in duplicates]
+    return findings + [f"draft {draft}: committed without work order" for (draft,) in orphans]
