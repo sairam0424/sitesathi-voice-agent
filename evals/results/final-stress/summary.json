@@ -1,0 +1,34 @@
+{
+ "barge": {
+  "after_grace": {
+   "cancelled": 0,
+   "n": 4
+  },
+  "cancelled": 5,
+  "committed_despite_interrupt": 0,
+  "invariant_findings": [],
+  "n_graded": 5,
+  "no_commit_call": 5,
+  "other": 0
+ },
+ "cuts": [
+  "long_12min"
+ ],
+ "long_call": {
+  "completed": true,
+  "compression": "unknown",
+  "duplicate_writes": null,
+  "duration_s": 492.3302361249225,
+  "turns": 25
+ },
+ "metered": {
+  "basis": "computed from usage_metadata at list prices as of 2026-11-30, not an invoice",
+  "cost_hi_usd": 0.8000940727094311,
+  "cost_lo_usd": 0.5226195,
+  "cost_per_minute_hi_usd": 0.12077212433814664,
+  "minutes": 6.624824040266685,
+  "output_audio_s": 154.25058333333334
+ },
+ "schema": 1,
+ "suite": "stress"
+}

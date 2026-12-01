@@ -19,3 +19,23 @@ What I measured first (synthetic voices, one laptop, small samples, so direction
 So the question is no longer "can it understand?". It is "how do you make a wrong tag impossible to save?". Next: a read-back the technician has to confirm, and a save that cancels if they speak over it.
 
 All data is synthetic.
+
+## Post 2
+
+Final evaluation of my Gemini Live voice co-pilot for maintenance technicians, run on frozen code for #BuildwithGemini with Google Cloud, YourStory and Hack2skill. Synthetic voices, one laptop, small samples, so directional.
+
+Does it finish the job in one go? Not often. On 10 held-out requests: 5 completed on clean audio, 2 at 5 dB noise.
+
+How it fails matters more. Of 130 attempts, 84 did not complete, and 81 of those saved nothing. Only 3 saved a wrong work order.
+
+Safety checks:
+- After a spoken "no": 0 of 10 saved.
+- Interrupting during the save: 5 of 5 cancelled inside the grace window. Just after the window the order is saved anyway; that limit is in the write-up.
+- Time to first audio: median about 1.0 s without a tool, 1.5 s with one.
+- About $0.014 to $0.019 per completed work order, computed from usage.
+
+Languages: only Hinglish (marginally) and English passed my bar. Tanglish, Hindi and Tamil did not, so I am not claiming them.
+
+One thing I tried and threw out: giving the agent the list of valid asset tags raised completions from 16 to 20 of 40, but saved a wrong work order 7 times instead of 0. A better score is not worth that.
+
+All data is synthetic.

@@ -118,6 +118,47 @@ Level E0: the MCP server and the text agent run locally. Nothing is registered i
 Enterprise app and nothing is deployed. See `docs/gemini-enterprise-link.md`.
 
 <!-- generated:T13 -->
-The product evaluation and stress runs have not been run yet; this section is written from
-their summaries when they have.
+## Final evaluation on frozen code (2026-12-02)
+
+Run after the `eval-freeze` tag, from `evals/results/final` and `evals/results/final-stress`. All
+synthetic text-to-speech audio; one machine and one network; small samples. The headline accuracy is
+the holdout (utterances U21 to U30, never used for tuning); the all-utterance rows include the tuning set.
+
+* **Accuracy (one yes follow-up, success read from the database).** Holdout: clean 5 of 10, 15 dB 5 of
+  10, 5 dB 2 of 10, 0 dB 1 of 10, babble at 5 dB 3 of 10. All 30 utterances: clean 17 of 30, 15 dB 14
+  of 30, 5 dB 8 of 30, 0 dB 4 of 30. Overall 46 of 130. The confidence intervals on n=10 are wide (see
+  `docs/submission/prototype.md`); none of these is a rate.
+* **How failures looked.** Of the 84 failures, 47 never reached `prepare_work_order` (19 of those
+  asked the technician for the priority; the model asking is the designed behaviour, which this
+  harness cannot answer), 34 prepared a work order but nothing was saved (mostly a tag the store
+  rejected, which the model asked about), and **3 saved a work order that was not the expected one**
+  (U05 clean, U22 at 5 dB, U22 in babble). Two trials were silent and none produced a phantom reply.
+  A conversation that lets the technician answer a question would recover some failures; that was not
+  measured, so no completion rate is claimed.
+* **Languages.** Hinglish and English are the only claimed groups (see above); accuracy is not broken
+  out by language here because each holdout language group has between 1 and 3 utterances.
+* **Saying no.** 0 of 10 holdout trials saved a work order after a spoken no (n=10; the earlier
+  tuning-set check was also 0 of 10).
+* **Interrupting during the save.** The interruption is sent 100 ms after the model calls the save,
+  inside the 294 ms grace wait. 5 of 5 graded trials were cancelled and none saved despite it; 5 more
+  trials never reached a save call and are not graded, so the sample is small. The pre-freeze dry run
+  gave 7 of 7 with 3 ungraded. Sent just after the grace wait (394 ms after the call), the order was
+  saved anyway in every trial that reached the save (2 of 4 trials; the other 2 never reached it). No
+  database invariant finding in any barge trial. The protection covers the grace wait and nothing after.
+* **Long call.** The planned 50-turn call would run about 16 minutes, longer than the server's own
+  15-minute session limit; the server ended it with a normal close and the harness (frozen) crashed
+  on that instead of recording it. The plan's `long_12min` cut was used: 25 turns, 492 s, completed
+  with no error. The call has no commit, so it says nothing about duplicate writes, and under
+  `per_message` usage it cannot show whether context compression engaged (`unknown`).
+* **Metered call (5-minute plan, final prompt).** 6.6 minutes, $0.52 to $0.80 in total, up to $0.12
+  per minute (the `per_message` reading; computed from usage, not an invoice). Per successful work
+  order the median is $0.0140 to $0.0186 over 46 trials, a median call of 23 s.
+* **Time to first audio.** No tool call: median 999 ms, 95th percentile 1,507 ms (40 trials); with a
+  tool call: 1,492 ms and 1,990 ms (98 trials). Measured at the server, so the browser's playback
+  buffer and the energy gate are not included.
+* **Replay is not the browser.** The harness replays WAV files over the WebSocket, which bypasses the
+  browser's echo cancellation and noise suppression; the noise rows say nothing about a real microphone.
+  Noise is pink noise or a babble track mixed in software at stated ratios.
+* **Not run:** the real-voice set (no recordings; the `real` cut is recorded), push-to-talk (not
+  adopted), the browser page, and a retry-capable conversation.
 <!-- /generated:T13 -->

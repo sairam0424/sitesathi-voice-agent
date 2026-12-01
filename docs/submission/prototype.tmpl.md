@@ -28,17 +28,29 @@ counts as a success only if the database ends up holding the expected work order
 
 | condition | result |
 | :--- | :--- |
-{% for cond in ['clean', 'snr15', 'snr5', 'snr0'] -%}
+{% for cond in ['clean', 'snr15', 'snr5', 'snr0', 'babble5'] -%}
 {% set cells = m.product.cells | selectattr('set', 'equalto', 'synthetic') | selectattr('subset', 'equalto', 'holdout') | selectattr('followup', 'equalto', 'yes') | selectattr('cond', 'equalto', cond) | list -%}
 {% if cells -%}
 | {{ cond }} | {{ acc({'k': cells | sum(attribute='k'), 'n': cells | sum(attribute='n'), 'set': 'synthetic'}) }} |
 {% endif -%}
 {% endfor %}
 
+The conditions mix text-to-speech speech with pink noise at 15, 5 and 0 dB signal to noise ratio, and
+with a babble track at 5 dB (`babble5`). The holdout holds 10 utterances across five language groups, so
+no language is broken out here.
+
+**Languages claimed.** Only Hinglish (marginally) and English passed the plan's language check on clean
+synthetic audio; Tanglish, Hindi and Tamil did not and are not claimed (`docs/decisions.md`).
+
 A failure is usually safe: the model asks the technician to repeat a tag or a priority, which this
 harness cannot answer. The harmful kind is a saved work order that is not the expected one:
 {% set everything = m.product.cells | selectattr('followup', 'equalto', 'yes') | list -%}
 {{ everything | sum(attribute='wrong') }} of {{ everything | sum(attribute='n') }} trials in this evaluation.
+
+### Saying no
+
+After a spoken "no" to the read-back, {{ m.product.decline.commits_after_no }} of {{ m.product.decline.n }} holdout
+trials saved a work order.
 
 ### Time to first audio
 
@@ -61,9 +73,9 @@ per successful work order, median over {{ m.product.cost.n }} trials, with a med
 
 The technician speaks {{ 100 }} ms after the model calls the save, inside its grace wait.
 
-* Cancelled: {{ m.stress.barge.cancelled }} of {{ m.stress.barge.n_graded }} graded trials.
+* Cancelled: {{ m.stress.barge.cancelled }} of {{ m.stress.barge.n_graded }} graded trials. A trial is graded only if the model got as far as calling the save; {{ m.stress.barge.no_commit_call }} more trials never did and are not counted, so the sample is small.
 * Saved despite the interruption: {{ m.stress.barge.committed_despite_interrupt }}.
-* Interruption sent after the grace wait (reported, not graded): {{ m.stress.barge.after_grace.cancelled }} of {{ m.stress.barge.after_grace.n }} cancelled.
+* Interruption sent just after the grace wait (reported, not graded): {{ m.stress.barge.after_grace.cancelled }} of {{ m.stress.barge.after_grace.n }} trials cancelled. The count includes trials that never reached the save; the others saved the order anyway, which is the limit of this protection: it covers the grace wait only.
 
 ## Unit economics
 
