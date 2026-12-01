@@ -262,3 +262,15 @@ cells now carry a `wrong` count (a failure that saved a row; a failure that wrot
 not counted). Tuning stops after one iteration; the final prompt is the baseline prompt. The honest
 description of the product is therefore: when it mis-hears a tag it usually asks, and when it commits
 the read-back is the only safeguard, and that safeguard is not measured by the harness.
+
+## Text sibling: what was verified (2026-12-02)
+
+The committed live test (`tests/live_api/test_text_agent.py`, `gemini-3.8-flash`) failed with `503 UNAVAILABLE,
+high demand` on every attempt (four, spread over about four hours), and so did `gemini-3.7-flash`;
+`gemini-2.5-flash` is no longer available to new users. A throwaway probe of the same code path
+(`build_text_agent` and `run_text_turn`) against `gemini-3.6-flash` completed the whole exchange: a
+draft was prepared and read back, "yes" saved `WO-1001` for CH-2 at P2, one row in the database. So the
+code, the prompt, the three tools and the guard work together over text; **`gemini-3.8-flash` itself was
+never exercised successfully**, and the live test is unverified. `TEXT_MODEL` stays `gemini-3.8-flash` by
+the plan's rule (the highest listed flash model); switching it to `gemini-3.6-flash` is a one-line change
+that the owner can make if the overload persists.
