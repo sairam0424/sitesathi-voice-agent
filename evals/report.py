@@ -15,7 +15,18 @@ from gva.stats import summarize
 
 PACING_SKIP_FRACTION = 0.10
 SKIPPED_PREFIX = "SKIPPED: "
-SECTIONS = ("spike",)  # T11b adds "product"
+SECTIONS = ("spike", "product")
+PRODUCT_KEYS = (
+    "schema",
+    "suite",
+    "cuts",
+    "audio_manifest_sha256",
+    "fingerprint",
+    "cells",
+    "decline",
+    "cost",
+    "latency",
+)
 TABLE_COLUMNS = ("n", "success", "p50", "p95", "min", "max", "indicative")
 
 # Other people's figures, kept apart from ours: different clips, languages and networks.
@@ -119,6 +130,20 @@ def _fingerprint_problems(events: Path, selected: Callable[[str], bool]) -> list
     ]
 
 
+def _product_problems(summary: Mapping) -> list[str]:
+    """A product summary needs every key, and each cell needs 0 < n and k <= n."""
+    problems = [f"missing key {key}" for key in PRODUCT_KEYS if key not in summary]
+    for cell in summary.get("cells", []):
+        label = "/".join(
+            str(cell.get(f)) for f in ("set", "subset", "cond", "lang", "followup")
+        )
+        if cell.get("n", 0) == 0:
+            problems.append(f"{label}: n == 0")
+        if cell.get("k", 0) > cell.get("n", 0):
+            problems.append(f"{label}: k > n")
+    return problems
+
+
 def check(
     summary_path: str,
     allow_pending: bool = False,
@@ -129,6 +154,8 @@ def check(
     if section not in SECTIONS:
         raise ValueError(f"section must be one of {SECTIONS}")
     path = Path(summary_path)
+    if section == "product":
+        return _product_problems(json.loads(path.read_text(encoding="utf-8")))
     rows = json.loads(path.read_text(encoding="utf-8"))["rows"]
     selected = (lambda key: _matches(key, only)) if only else (lambda key: True)
 
@@ -204,8 +231,21 @@ def render(summary_paths: Sequence[str]) -> str:
     return "\n".join(out) + "\n"
 
 
-def _print_rows(summary_path: str, only: Sequence[str] | None) -> None:
-    rows = json.loads(Path(summary_path).read_text(encoding="utf-8"))["rows"]
+def _print_product(summary: Mapping) -> None:
+    cells = summary.get("cells", [])
+    trials = sum(c.get("n", 0) for c in cells)
+    successes = sum(c.get("k", 0) for c in cells)
+    print(f"product cells={len(cells)} trials={trials} k={successes}")
+
+
+def _print_rows(
+    summary_path: str, only: Sequence[str] | None, section: str = "spike"
+) -> None:
+    summary = json.loads(Path(summary_path).read_text(encoding="utf-8"))
+    if section == "product":
+        _print_product(summary)
+        return
+    rows = summary["rows"]
     for key, row in rows.items():
         if only and not _matches(key, only):
             continue
@@ -233,7 +273,7 @@ def main(argv: list[str] | None = None) -> int:
             parser.error("--render needs --out")
         Path(args.out).write_text(render(args.render), encoding="utf-8")
         return 0
-    _print_rows(args.check, only)
+    _print_rows(args.check, only, args.section)
     problems = check(args.check, args.allow_pending, only, args.section)
     for problem in problems:
         print(f"problem: {problem}", file=sys.stderr)

@@ -167,3 +167,20 @@ def check_invariants(db_path: str) -> list[str]:
         conn.close()
     findings = [f"draft {draft}: {count} open work orders" for draft, count in duplicates]
     return findings + [f"draft {draft}: committed without work order" for (draft,) in orphans]
+
+
+def expected_from_product(row: dict) -> Expected:
+    """Build the expectation for the product tools from an utterance row."""
+    spec = row["product_expected"]
+    return Expected(
+        open_rows=[
+            OpenRow(
+                asset_tag=entry["asset_tag"],
+                priority=entry["priority"],
+                fault_keywords=list(entry["fault_keywords"]),
+            )
+            for entry in spec["open_rows"]
+        ],
+        calls=[ExpectedCall(call["name"], dict(call["args"])) for call in spec["calls"]],
+        cite_ids=list(spec["cite_ids"]),
+    )
