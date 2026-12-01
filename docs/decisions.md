@@ -33,6 +33,15 @@ Generated during T1 (2026-12-01). Each line is something that was run, not somet
 *   Flash names seen (first 12 of an alphabetical sort): `gemini-3.5-flash`, `gemini-3.6-flash`, `gemini-3.7-flash`, `gemini-3-flash-preview`, `gemini-3.1-flash-lite`. The text-model choice (`TEXT_MODEL`, rule in T6 Step 4) is made then from the full list.
 *   `google/adk-docs` current commit when first consulted: `8ea6400b7a7f`.
 
+## T4: live seam findings (2026-12-01)
+
+*   **First real connection works.** `gemini-3.8-live` accepts the free-tier key through ADK `run_live`; the hello test streamed an English question and got audio back. A Hinglish trial (U01) logged the right work order (CH-2, P2) and scored `task_success`.
+*   **ADK Event fields confirmed** against 2.15.1: `content`, `input_transcription`, `output_transcription`, `interrupted`, `turn_complete`, `usage_metadata`, `error_code`, `error_message`. ADK 2.15.1 also exposes `go_away`, `voice_activity` and `live_session_resumption_update` as Event fields, which the research notes did not expect; they are not used yet.
+*   **Startup stall found and fixed.** The first live session of a process blocks the event loop for up to several seconds (a watchdog showed heavy lazy imports of `cryptography` and `joserfc` as the session opens). That delays the audio clock and inflated one first-audio figure to 2.8 s. `bridge.warm_up` now opens and closes a throwaway session at the start of every `evals.run` process. After it, four trials gave 1,544 to 1,588 ms from end of speech to first audio.
+*   **Pacing limit revised from 20 ms to 100 ms.** Measured on an idle harness over 12 clips, the worst single-chunk lag per clip had median 14.8 ms and maximum 70.7 ms, so 20 ms flagged a quarter of ordinary clips and the plan's 10% skip rule would have discarded valid rows. 100 ms is above that jitter and still catches a real stall. The first trial of a process can still be flagged.
+*   **Deviations from the plan's T4 interface:** `run_trial` takes an `arm_factory` (a fresh arm per attempt, needed for retries) instead of an arm; a new `evals/corpus.py` holds utterance and manifest loading; `AdkArm.start` yields once so the session exists when it returns; extra tests beyond the plan: `tests/evals/test_run_trial.py` (7), `test_activity_signals_reach_the_queue`, two `warm_up` tests. T4 therefore has 23 offline tests, not 13.
+*   **Model variation is real:** the same clean U01 clip scored 1 of 4 in one batch and 4 of 4 in the next. This is what the evaluation measures; conclusions need counts, not single trials.
+
 ## Decisions so far
 
 *   Problem statement: PS01, use case SiteSathi (user, 2026-12-01).

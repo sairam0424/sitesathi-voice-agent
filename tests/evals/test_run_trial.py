@@ -1,0 +1,266 @@
+"""run_trial against a scripted arm: timing, triggers, classification and retries."""
+
+import asyncio
+import time
+import wave
+
+from evals.scoring import Expected, ExpectedCall, OpenRow
+from evals.trial import FollowUp, InterruptSpec, TrialSpec, run_trial
+from gva.live.bridge import BridgeEvent
+
+FAST = {
+    "quiet_s": 0.3,
+    "silent_s": 0.6,
+    "hard_cap_s": 6.0,
+    "backoff_s": 0.0,
+    "settle_s": 0.0,
+}
+
+
+def ev(kind, data=None):
+    return BridgeEvent(kind, time.monotonic(), data)
+
+
+def make_wav(path, seconds=0.4):
+    with wave.open(str(path), "wb") as handle:
+        handle.setnchannels(1)
+        handle.setsampwidth(2)
+        handle.setframerate(16000)
+        handle.writeframes(b"\x00\x00" * int(16000 * seconds))
+    return str(path)
+
+
+class ScriptedArm:
+    """Emits the k-th batch of events when the k-th turn end is marked."""
+
+    def __init__(self, batches=(), startup=(), on_speech_start=None):
+        self.on_speech_start = (
+            on_speech_start or {}
+        )  # nth speech start -> events to emit
+        self.batches = list(batches)
+        self.turn_ends = 0
+        self.speech_starts = 0
+        self.closed = False
+        self.queue = asyncio.Queue()
+        self.startup = list(startup)
+
+    async def start(self, session_id):
+        for event in self.startup:
+            await self.queue.put(event)
+
+    async def send_pcm(self, chunk):
+        return None
+
+    async def mark_user_speech_start(self):
+        self.speech_starts += 1
+        reaction = self.on_speech_start.get(self.speech_starts)
+        if reaction:
+            asyncio.get_running_loop().create_task(self._emit(reaction))
+
+    async def mark_user_turn_end(self, speech_end_offset_ms=0):
+        index = self.turn_ends
+        self.turn_ends += 1
+        if index < len(self.batches):
+            asyncio.get_running_loop().create_task(self._emit(self.batches[index]))
+
+    async def _emit(self, batch):
+        for kind, data in batch:
+            await asyncio.sleep(0.02)
+            await self.queue.put(ev(kind, data))
+
+    async def activity_start(self):
+        return None
+
+    async def activity_end(self):
+        return None
+
+    async def events(self):
+        while True:
+            event = await self.queue.get()
+            if event is None:
+                return
+            yield event
+
+    async def close(self):
+        if not self.closed:
+            self.closed = True
+            await self.queue.put(None)
+
+
+def spec(tmp_path, **overrides):
+    base = {
+        "row": "T",
+        "utt_id": "U01",
+        "clip": make_wav(tmp_path / "u.wav"),
+        "speech_start_ms": 0,
+        "speech_end_ms": 300,
+    }
+    return TrialSpec(**{**base, **overrides})
+
+
+def tool_events(name, result):
+    return [
+        (
+            "tool_call",
+            {"id": "c1", "name": name, "args": {"asset_tag": "CH-2", "priority": "P2"}},
+        ),
+        ("tool_result", {"id": "c1", "name": name, "result": result}),
+    ]
+
+
+async def test_run_trial_measures_and_scores_state(tmp_path):
+    batch = (
+        [("audio", b"\x01\x02")]
+        + tool_events("log_fault", {"status": "ok"})
+        + [
+            ("audio", b"\x03\x04"),
+            ("turn_complete", None),
+        ]
+    )
+    arm = ScriptedArm([batch])
+    states = iter(
+        [
+            {"work_orders": []},
+            {
+                "work_orders": [
+                    {
+                        "wo_id": 1,
+                        "asset_tag": "CH-2",
+                        "fault_summary_en": "low pressure",
+                        "priority": "P2",
+                        "status": "OPEN",
+                    }
+                ]
+            },
+        ]
+    )
+    expected = Expected(
+        open_rows=[OpenRow("CH-2", "P2", ["pressure"])],
+        calls=[ExpectedCall("log_fault", {"asset_tag": "CH-2", "priority": "P2"})],
+        cite_ids=[],
+    )
+    result = await run_trial(
+        lambda: arm,
+        spec(tmp_path, expected=expected, snapshot=lambda: next(states)),
+        **FAST,
+    )
+
+    assert result.outcome == "ok" and result.attempts == 1 and not result.setup_failed
+    assert result.eos_to_first_audio_ms is not None
+    assert result.answer_after_tool_ms is not None and result.answer_after_tool_ms >= 0
+    assert [c.name for c in result.tool_calls] == ["log_fault"]
+    assert result.score["task_success"] is True
+    assert result.before == {"work_orders": []}
+    assert len(result.after["work_orders"]) == 1
+    assert arm.closed is True
+
+
+async def test_follow_up_waits_for_audio_before_turn_complete(tmp_path):
+    first = tool_events("prepare_work_order", {"status": "ok"}) + [
+        ("turn_complete", None),
+        ("audio", b"\x01"),
+        ("turn_complete", None),
+    ]
+    second = tool_events("commit_work_order", {"status": "committed"}) + [
+        ("audio", b"\x02"),
+        ("turn_complete", None),
+    ]
+    arm = ScriptedArm([first, second])
+    follow = FollowUp(
+        clip=make_wav(tmp_path / "yes.wav", 0.2),
+        after_tool="prepare_work_order",
+        wait_s=3.0,
+    )
+    result = await run_trial(lambda: arm, spec(tmp_path, follow=follow), **FAST)
+
+    # The first turn_complete came without audio, so only the second one releases the follow-up.
+    assert arm.turn_ends == 2
+    assert result.metrics["followup_sent"] is True
+    assert result.commit_results == ["committed"]
+    assert result.outcome == "ok"
+
+
+async def test_no_follow_up_when_the_tool_never_runs(tmp_path):
+    arm = ScriptedArm([[("audio", b"\x01"), ("turn_complete", None)]])
+    follow = FollowUp(
+        clip=make_wav(tmp_path / "yes.wav", 0.2),
+        after_tool="prepare_work_order",
+        wait_s=0.5,
+    )
+    result = await run_trial(lambda: arm, spec(tmp_path, follow=follow), **FAST)
+
+    assert arm.turn_ends == 1
+    assert result.metrics["followup_sent"] is False
+    assert result.outcome == "ok"
+
+
+async def test_interrupt_clip_sent_after_first_audio(tmp_path):
+    # The model speaks; when the interruption starts (the second speech start) it reports
+    # `interrupted` and ends its turn.
+    arm = ScriptedArm(
+        [[("audio", b"\x01"), ("audio", b"\x02")]],
+        on_speech_start={2: [("interrupted", None), ("turn_complete", None)]},
+    )
+    interrupt = InterruptSpec(
+        clip=make_wav(tmp_path / "stop.wav", 0.2),
+        trigger="first_audio",
+        tool=None,
+        delay_ms=50,
+    )
+    result = await run_trial(lambda: arm, spec(tmp_path, interrupt=interrupt), **FAST)
+
+    assert result.metrics["interrupt_sent"] is True
+    assert arm.speech_starts == 2  # the request, then the interruption
+    assert result.interrupted is True
+    assert result.onset_to_interrupted_ms is not None
+
+
+async def test_silent_and_phantom_classification(tmp_path):
+    silent = await run_trial(lambda: ScriptedArm([]), spec(tmp_path), **FAST)
+    assert silent.outcome == "silent"
+
+    quiet_noise = await run_trial(
+        lambda: ScriptedArm([]), spec(tmp_path, clip_kind="noise"), **FAST
+    )
+    assert quiet_noise.outcome == "ok"
+
+    chatter_reply = ScriptedArm([[("audio", b"\x01"), ("turn_complete", None)]])
+    phantom = await run_trial(
+        lambda: chatter_reply, spec(tmp_path, clip_kind="noise"), **FAST
+    )
+    assert phantom.outcome == "phantom"
+
+
+async def test_rate_limit_is_retried_then_reported(tmp_path):
+    def limited():
+        return ScriptedArm(
+            startup=[
+                ev(
+                    "error",
+                    {
+                        "code": "upstream_error",
+                        "message": "429 RESOURCE_EXHAUSTED quota",
+                    },
+                )
+            ]
+        )
+
+    gave_up = await run_trial(limited, spec(tmp_path), **FAST)
+    assert gave_up.outcome == "rate_limited"
+    assert gave_up.attempts == 4  # the first try and three retries
+
+    arms = iter(
+        [limited(), ScriptedArm([[("audio", b"\x01"), ("turn_complete", None)]])]
+    )
+    recovered = await run_trial(lambda: next(arms), spec(tmp_path), **FAST)
+    assert recovered.outcome == "ok" and recovered.attempts == 2
+
+
+async def test_error_before_any_event_marks_setup_failed(tmp_path):
+    arm = ScriptedArm(
+        startup=[ev("error", {"code": "upstream_error", "message": "invalid api key"})]
+    )
+    result = await run_trial(lambda: arm, spec(tmp_path), **FAST)
+    assert result.outcome == "error"
+    assert result.setup_failed is True
+    assert result.attempts == 1
