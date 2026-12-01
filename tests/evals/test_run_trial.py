@@ -368,3 +368,34 @@ async def test_trace_keeps_event_order_and_collapses_audio_runs(tmp_path):
         ("audio", 1),
         ("turn_complete", None),
     ]
+
+
+async def test_follow_up_and_interrupt_clips_get_the_full_silence_tail(tmp_path, monkeypatch):
+    # A real microphone keeps streaming silence, which is how the server notices that a turn
+    # has ended. After a short clip the harness must stream as much silence as after the main
+    # clip, or the model never answers: the first dialog trace showed a follow-up "yes" that
+    # got no reply at all when it was followed by only half a second of silence.
+    import inspect
+
+    from evals import trial as trial_module
+
+    default_tail = inspect.signature(trial_module.send_wav).parameters["tail_silence_ms"].default
+    tails = []
+    real_send = trial_module.send_wav
+
+    async def spy(arm, wav_path, speech_end_ms, **kwargs):
+        tails.append(kwargs.get("tail_silence_ms", default_tail))
+        return await real_send(arm, wav_path, speech_end_ms, **kwargs)
+
+    monkeypatch.setattr(trial_module, "send_wav", spy)
+
+    prepared = tool_events("prepare_work_order", {"status": "ok"}) + [("audio", b"\x01"), ("turn_complete", None)]
+    follow = FollowUp(clip=make_wav(tmp_path / "yes.wav", 0.2), after_tool="prepare_work_order", wait_s=3.0)
+    await run_trial(lambda: ScriptedArm([prepared, [("audio", b"\x02"), ("turn_complete", None)]]), spec(tmp_path, follow=follow), **FAST)
+
+    interrupt = InterruptSpec(clip=make_wav(tmp_path / "stop.wav", 0.2), trigger="first_audio", tool=None, delay_ms=50)
+    speaking = ScriptedArm([[("audio", b"\x01"), ("audio", b"\x02")]], on_speech_start={2: [("interrupted", None), ("turn_complete", None)]})
+    await run_trial(lambda: speaking, spec(tmp_path, interrupt=interrupt), **FAST)
+
+    assert len(tails) == 4  # main clip, follow-up, main clip, interrupt
+    assert min(tails) >= 1500

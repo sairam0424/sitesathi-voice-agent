@@ -90,3 +90,21 @@ def test_language_verdict_per_group():
     # Other noise conditions never count towards the clean threshold.
     noisy = [{**row, "cond": "snr5"} for row in rows("hinglish", 8, 8)]
     assert language_verdict(noisy) == {}
+
+
+def test_search_behavior_adopts_non_blocking_only_with_a_clear_gain():
+    from evals.decisions import search_behavior
+
+    assert search_behavior({"unset": 0.0, "BLOCKING": 100.0, "NON_BLOCKING": 1100.0}) == "NON_BLOCKING"  # exactly 1,000 ms more
+    assert search_behavior({"BLOCKING": 100.0, "NON_BLOCKING": 1099.0}) == "BLOCKING"
+    assert search_behavior({"BLOCKING": None, "NON_BLOCKING": 5000.0}) == "BLOCKING"  # no baseline: keep the default
+
+
+def test_tuned_vad_and_push_to_talk_need_their_stated_bars():
+    from evals.decisions import adopt_push_to_talk, adopt_vad_tuned
+
+    assert adopt_vad_tuned(haan_tuned_responds=9, tuned_successes=12, default_successes=11) is True
+    assert adopt_vad_tuned(9, 11, 11) is False  # not higher than the default
+    assert adopt_vad_tuned(8, 15, 11) is False  # haan under 9 of 10
+    assert adopt_vad_tuned(None, 15, 11) is False  # the tuned repeat was never run
+    assert adopt_push_to_talk(8) is True and adopt_push_to_talk(7) is False

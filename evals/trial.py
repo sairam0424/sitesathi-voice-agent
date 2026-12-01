@@ -234,16 +234,14 @@ class _Attempt:
     async def _send_follow_up(self) -> None:
         self.obs.followup_sent = True
         clip = self.spec.follow.clip
-        await send_wav(self.arm, clip, _clip_ms(clip), tail_silence_ms=500)
+        await send_wav(self.arm, clip, _clip_ms(clip))  # the default 1.5 s of silence
 
     async def _send_interrupt(self) -> None:
         interrupt = self.spec.interrupt
         await asyncio.sleep(interrupt.delay_ms / 1000)
         self.obs.interrupt_sent = True
         self.obs.interrupt_onset_t = time.monotonic()
-        await send_wav(
-            self.arm, interrupt.clip, _clip_ms(interrupt.clip), tail_silence_ms=300
-        )
+        await send_wav(self.arm, interrupt.clip, _clip_ms(interrupt.clip))
 
     def _maybe_interrupt(self, trigger: str, tool: str | None = None) -> None:
         interrupt = self.spec.interrupt

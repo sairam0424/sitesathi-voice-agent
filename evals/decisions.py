@@ -69,3 +69,32 @@ def language_verdict(rows: Sequence[Mapping]) -> dict[str, str]:
         recovered = lang in CODE_MIXED and twins and sum(twins) >= needed
         verdict[lang] = "inconclusive" if recovered else "fail"
     return verdict
+
+
+NON_BLOCKING_GAIN_MS = 1000  # more audio while a tool is pending, to prefer NON_BLOCKING
+HAAN_RESPONDS_BAR = 9  # of 10
+PUSH_TO_TALK_BAR = 8  # of 10
+
+
+def search_behavior(medians: Mapping[str, float | None], gain_ms: int = NON_BLOCKING_GAIN_MS) -> str:
+    """NON_BLOCKING only if the model speaks at least `gain_ms` more while a slow tool is
+    pending than under BLOCKING; otherwise (or with no baseline) BLOCKING."""
+    blocking, non_blocking = medians.get("BLOCKING"), medians.get("NON_BLOCKING")
+    if blocking is None or non_blocking is None:
+        return "BLOCKING"
+    return "NON_BLOCKING" if non_blocking - blocking >= gain_ms else "BLOCKING"
+
+
+def adopt_vad_tuned(
+    haan_tuned_responds: int | None, tuned_successes: int, default_successes: int
+) -> bool:
+    """Tuned voice-activity detection is adopted only if the tuned `haan` repeat was run and
+    answered at least 9 of 10, and it beat the default on the same noisy rows."""
+    if haan_tuned_responds is None or haan_tuned_responds < HAAN_RESPONDS_BAR:
+        return False
+    return tuned_successes > default_successes
+
+
+def adopt_push_to_talk(successes: int, bar: int = PUSH_TO_TALK_BAR) -> bool:
+    """Push-to-talk may be used in the demo if it succeeded on at least 8 of 10 rows."""
+    return successes >= bar
