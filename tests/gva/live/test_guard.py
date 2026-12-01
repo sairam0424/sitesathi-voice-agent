@@ -115,3 +115,18 @@ def test_reset_readback_requires_new_audio_and_user_turn():
     assert reason(guard) == "readback_not_heard"
     confirmed(guard)
     assert guard.authorize_commit("D-1") is None
+
+
+def test_expired_readback_recovers_after_a_new_readback_and_a_new_answer():
+    # After the 120 s limit the commit is refused with "read it back again". That must be possible
+    # without preparing a new draft: a fresh read-back and a fresh answer make the old draft valid.
+    guard, clock = make(ttl=120.0)
+    confirmed(guard)
+    clock.now = 200.0
+    assert reason(guard) == "expired"
+
+    guard.on_event("audio")
+    guard.on_event("turn_complete")  # the read-back is heard again
+    assert reason(guard) == "awaiting_user_turn"
+    guard.on_event("user_turn_end")  # and answered
+    assert guard.authorize_commit("D-1") is None

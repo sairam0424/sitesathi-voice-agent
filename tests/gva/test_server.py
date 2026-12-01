@@ -374,3 +374,58 @@ def test_push_to_talk_param_maps_to_activity_signals(tmp_path):
     arm = harness.arms[0]
     assert arm.activity == ["start", "end"]
     assert arm.context.settings.push_to_talk is True
+
+
+def test_a_failed_session_setup_frees_its_slot(tmp_path):
+    # With a database that cannot be opened every connection fails, but each failure must give
+    # its slot back: the third attempt is still a setup failure (1011), never "too many sessions".
+    harness = Harness(tmp_path)
+    harness.db = str(tmp_path / "no-such-directory" / "t.db")
+    client = harness.client(max_sessions=1)
+
+    for sid in ("session-0001", "session-0002", "session-0003"):
+        with connect(client, sid=sid) as ws:
+            frame = ws.receive_json()
+            assert frame["type"] == "error" and frame["code"] == "upstream_error"
+            with pytest.raises(WebSocketDisconnect) as info:
+                ws.receive_json()
+            assert info.value.code == 1011, sid
+    assert harness.arms == []  # no arm was ever built
+
+
+class BrokenArm(FakeArm):
+    async def send_pcm(self, chunk):
+        raise ValueError("the adapter failed with a private detail")
+
+
+def test_a_crashed_relay_task_is_reported_as_an_upstream_error(tmp_path):
+    # It used to end the session as a normal close with no explanation.
+    harness = Harness(tmp_path)
+    app = server.create_app(
+        LiveSettings(), harness.db, "x", log_dir=harness.log_dir,
+        arm_factory=lambda context: BrokenArm(context), allowed_origins=ORIGINS,
+    )
+    with connect(TestClient(app)) as ws:
+        ws.receive_json()
+        ws.send_bytes(b"\x00\x00")
+        frame = ws.receive_json()
+        assert frame["type"] == "error" and frame["code"] == "upstream_error"
+        assert "private" not in frame["message"]
+        with pytest.raises(WebSocketDisconnect) as info:
+            ws.receive_json()
+        assert info.value.code == 1011
+
+
+def test_the_server_refuses_a_non_loopback_host(monkeypatch):
+    # There is no authentication on the routes, so listening beyond this machine is refused.
+    # uvicorn.run is replaced so that this test can never bind a port, whatever main() does.
+    started = []
+    monkeypatch.setattr(server.uvicorn, "run", lambda *args, **kwargs: started.append(kwargs))
+    monkeypatch.setattr(server.config, "load_env", lambda: None)
+
+    assert server.main(["--host", "0.0.0.0", "--db", "unused.db"]) == 2
+    assert server.main(["--host", "192.168.1.20", "--db", "unused.db"]) == 2
+    assert started == []
+
+    assert server.main(["--host", "127.0.0.1", "--db", "unused.db"]) == 0  # loopback is allowed
+    assert [k["host"] for k in started] == ["127.0.0.1"]

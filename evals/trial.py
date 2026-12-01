@@ -184,6 +184,9 @@ class _Obs:
     trace: list = field(default_factory=list)
 
 
+_WAKE = object()  # queued to make the loop recompute its timers
+
+
 async def _pump(arm: Any, out: asyncio.Queue) -> None:
     try:
         async for event in arm.events():
@@ -211,6 +214,7 @@ class _Attempt:
         self.saw_audio_since_tool = False
         self.resent = False
         self.quiet_deadline: float | None = None
+        self.quiet_armed = False  # a turn has completed, so silence can now end the trial
         self.interrupt_triggered = False
 
     def _launch(self, coro: Any) -> asyncio.Task:
@@ -235,6 +239,10 @@ class _Attempt:
         self.obs.followup_sent = True
         clip = self.spec.follow.clip
         await send_wav(self.arm, clip, _clip_ms(clip))  # the default 1.5 s of silence
+        if self.quiet_deadline is None:  # no reply yet: give up after the silent window
+            self.quiet_armed = True
+            self.quiet_deadline = time.monotonic() + self.silent_s
+            self.out.put_nowait(_WAKE)
 
     async def _send_interrupt(self) -> None:
         interrupt = self.spec.interrupt
@@ -273,6 +281,15 @@ class _Attempt:
             label = None
         trace.append([event.kind, round((event.t - self.obs.began) * 1000), label])
 
+    def _refresh_quiet(self, now: float) -> None:
+        """Once a turn has completed, silence for `quiet_s` ends the trial, counted from the
+        latest event of any kind (a usage report or a late tool result trailing the last
+        turn_complete must not hold it open). While a tool is still pending it cannot end."""
+        if self.quiet_armed and self.obs.pending_tools == 0:
+            self.quiet_deadline = now + self.quiet_s
+        else:
+            self.quiet_deadline = None
+
     def _on_event(self, event: Any, now: float) -> bool:
         """Update observations from one bridge event. Returns True to stop (error)."""
         obs = self.obs
@@ -281,8 +298,6 @@ class _Attempt:
         if event.kind == "error":
             obs.error = event.data
             return True
-        if event.kind != "turn_complete":
-            self.quiet_deadline = None
         self._trace(event)
 
         if event.kind == "audio":
@@ -321,6 +336,7 @@ class _Attempt:
         elif event.kind == "turn_complete":
             obs.model_activity = True
             self._on_turn_complete(now)
+        self._refresh_quiet(now)
         return False
 
     def _on_tool_result(self, event: Any) -> None:
@@ -357,11 +373,12 @@ class _Attempt:
             self.follow_state = "sent"
             self._launch(self._send_follow_up())
         elif self.follow_state not in ("waiting", "armed"):
-            self.quiet_deadline = now + self.quiet_s
+            self.quiet_armed = True
 
     async def run(self) -> None:
         obs, spec = self.obs, self.spec
         out: asyncio.Queue = asyncio.Queue()
+        self.out = out  # a follow-up send puts a wake-up marker here after moving the deadline
         obs.before = spec.snapshot() if spec.snapshot else None
         obs.began = began = time.monotonic()
         await self.arm.start("t-" + uuid.uuid4().hex[:16])
@@ -400,6 +417,8 @@ class _Attempt:
                     if not obs.model_activity and now >= response_by:
                         break
                     continue
+                if event is _WAKE:
+                    continue  # only the timers changed: recompute the wait
                 if event is None or self._on_event(event, time.monotonic()):
                     break
         finally:

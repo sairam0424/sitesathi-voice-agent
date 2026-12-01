@@ -399,3 +399,23 @@ async def test_follow_up_and_interrupt_clips_get_the_full_silence_tail(tmp_path,
 
     assert len(tails) == 4  # main clip, follow-up, main clip, interrupt
     assert min(tails) >= 1500
+
+
+async def test_events_trailing_the_last_turn_complete_do_not_hold_the_trial_open(tmp_path):
+    # A usage report or a late tool result can arrive after the final turn_complete. It used to
+    # clear the quiet timer and nothing re-armed it, so the trial ran to the 60 s hard cap.
+    usage_like = ("tool_result", {"id": "c", "name": "slow_write", "result": {}})
+    arm = ScriptedArm([[("audio", b"\x01"), ("turn_complete", None), usage_like]])
+    result = await run_trial(lambda: arm, spec(tmp_path), **FAST)
+    assert result.outcome == "ok"
+    assert result.duration_s < 3.0, result.duration_s  # FAST: quiet_s 0.3, hard cap 6 s
+
+
+async def test_a_follow_up_that_gets_no_reply_ends_the_trial_after_the_silent_window(tmp_path):
+    first = tool_events("prepare_work_order", {"status": "ok"}) + [("audio", b"\x01"), ("turn_complete", None)]
+    arm = ScriptedArm([first])  # nothing at all answers the follow-up
+    follow = FollowUp(clip=make_wav(tmp_path / "yes.wav", 0.2), after_tool="prepare_work_order", wait_s=3.0)
+    result = await run_trial(lambda: arm, spec(tmp_path, follow=follow), **FAST)
+
+    assert result.metrics["followup_sent"] is True
+    assert result.duration_s < 4.0, result.duration_s  # not the 6 s cap: silent_s is 0.8

@@ -96,6 +96,10 @@ class SessionGuard:
                 REASON_AWAITING, "Wait for the technician's answer before saving."
             )
         if self._clock() - self._heard_at > self._ttl:
+            # The refusal tells the model to read back again, so the guard must be ready for
+            # that: wait for fresh read-back audio and a fresh answer (no new draft is needed).
+            self._state = _State.AWAIT
+            self._audio_seen = False
             return Refusal(
                 REASON_EXPIRED,
                 "The read-back is stale. Read the work order back again and ask for a yes.",

@@ -12,6 +12,8 @@ import asyncio
 import json
 import logging
 import re
+import sqlite3
+import sys
 import time
 from collections.abc import Callable
 from dataclasses import replace
@@ -37,7 +39,9 @@ WEB_DIR = Path(__file__).resolve().parents[2] / "web"
 GUARD_EVENTS = ("audio", "interrupted", "turn_complete")
 SEND_ERRORS = (WebSocketDisconnect, RuntimeError)  # a send after the client has gone
 COST_ERRORS = (ValueError, KeyError, TypeError)
+SESSION_ERRORS = (*UPSTREAM_ERRORS, sqlite3.Error, OSError)  # a failure to build or run a session
 UPSTREAM_MESSAGE = "upstream error"
+LOOPBACK_HOSTS = ("127.0.0.1", "localhost", "::1")
 
 
 class Session:
@@ -65,11 +69,16 @@ class Session:
         """Relay until one side ends or the time limit passes; return the close code."""
         browser = asyncio.create_task(self._browser_to_model())
         model = asyncio.create_task(self._model_to_browser())
-        done, pending = await asyncio.wait(
-            {browser, model},
-            timeout=self.max_session_s,
-            return_when=asyncio.FIRST_COMPLETED,
-        )
+        try:
+            done, pending = await asyncio.wait(
+                {browser, model},
+                timeout=self.max_session_s,
+                return_when=asyncio.FIRST_COMPLETED,
+            )
+        except asyncio.CancelledError:  # the handler itself was cancelled: do not leave the relays
+            browser.cancel()
+            model.cancel()
+            raise
         code = 1000
         if not done:
             await self._try_send_error("session_cap", "session time limit")
@@ -81,9 +90,18 @@ class Session:
             await asyncio.wait(
                 pending
             )  # unlike gather, never re-raises a child's cancellation
-        for task in done | pending:
-            if not task.cancelled() and task.exception() is not None:
-                LOGGER.error("relay task ended with %r", task.exception())
+        crashed = [
+            task.exception()
+            for task in done | pending
+            if not task.cancelled()
+            and task.exception() is not None
+            and not isinstance(task.exception(), WebSocketDisconnect)
+        ]
+        for exc in crashed:
+            LOGGER.error("relay task ended with %r", exc)
+        if crashed and done:  # a relay crashed (not the time limit): say so instead of a quiet close
+            await self._try_send_error("upstream_error", UPSTREAM_MESSAGE)
+            code = 1011
         return code
 
     async def _try_send_error(self, code: str, message: str) -> None:
@@ -281,10 +299,12 @@ def create_app(
             if ws.query_params.get("ptt") == "1"
             else settings
         )
-        context = build_session_context(sid, db_path, instruction, session_settings)
-        arm = make_arm(context)
+        context = None
+        arm = None
         code = 1011
         try:
+            context = build_session_context(sid, db_path, instruction, session_settings)
+            arm = make_arm(context)
             await arm.start(sid)
             await ws.send_json(
                 {
@@ -296,7 +316,7 @@ def create_app(
                 }
             )
             code = await Session(ws, context, arm, log_path, max_session_s).run()
-        except UPSTREAM_ERRORS:
+        except SESSION_ERRORS:
             LOGGER.exception("session %s failed", sid)
             try:
                 await ws.send_json(
@@ -309,8 +329,11 @@ def create_app(
             except SEND_ERRORS:
                 LOGGER.info("client gone before the error frame")
         finally:
-            await arm.close()
-            context.close()
+            # Setup can fail halfway: close whatever exists, and always give the slot back.
+            if arm is not None:
+                await arm.close()
+            if context is not None:
+                context.close()
             active.discard(sid)
         try:
             await ws.close(code=code)
@@ -352,6 +375,13 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--port", type=int, default=8765)
     parser.add_argument("--db", default="data/demo.db")
     args = parser.parse_args(argv)
+    if args.host not in LOOPBACK_HOSTS:
+        print(
+            f"refusing to listen on {args.host}: the routes have no authentication, "
+            f"so only {', '.join(LOOPBACK_HOSTS)} are allowed",
+            file=sys.stderr,
+        )
+        return 2
 
     config.load_env()
     app = create_app(PRODUCT_SETTINGS, args.db, product_instruction(PRODUCT_SETTINGS))
