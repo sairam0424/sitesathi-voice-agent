@@ -183,9 +183,19 @@ class _Obs:
     audio_ms_while_tool_pending: float = 0.0
     late_tool_results: int = 0
     trace: list = field(default_factory=list)
+    heard: list = field(default_factory=list)  # (text, finished) of the input transcript
+    said: list = field(default_factory=list)  # the same for the model's own speech
 
 
 _WAKE = object()  # queued to make the loop recompute its timers
+TRANSCRIPT_LIMIT = 600
+
+
+def _spoken_text(segments: list) -> str:
+    """The final transcript segments, or the joined fragments if none was marked final."""
+    finals = [text for text, finished in segments if finished]
+    joined = " ".join(t.strip() for t in finals) if finals else "".join(text for text, _ in segments)
+    return joined.strip()[:TRANSCRIPT_LIMIT]
 
 
 async def _pump(arm: Any, out: asyncio.Queue) -> None:
@@ -331,6 +341,10 @@ class _Attempt:
             self._on_tool_result(event)
         elif event.kind == "usage":
             obs.usage.append(event.data)
+        elif event.kind == "input_transcript":
+            obs.heard.append((event.data["text"], event.data["finished"]))
+        elif event.kind == "output_transcript":
+            obs.said.append((event.data["text"], event.data["finished"]))
         elif event.kind == "interrupted":
             if (
                 not obs.interrupted
@@ -565,5 +579,7 @@ async def run_trial(
             "audio_ms_while_tool_pending": obs.audio_ms_while_tool_pending,
             "late_tool_results": obs.late_tool_results,
             "trace": obs.trace,
+            "heard": _spoken_text(obs.heard),
+            "said": _spoken_text(obs.said),
         },
     )

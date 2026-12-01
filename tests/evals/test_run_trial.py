@@ -444,3 +444,31 @@ async def test_a_later_turn_that_is_still_generating_is_not_cut_off_by_the_quiet
     kinds = [entry[0] for entry in result.metrics["trace"]]
     assert kinds.count("turn_complete") == 2, kinds  # it waited for the second turn to finish
     assert result.duration_s < 3.0  # and then did not wait for the hard cap
+
+
+async def test_metrics_keep_what_was_heard_and_said_for_failure_analysis(tmp_path):
+    # Partial fragments are followed by a final segment that repeats the whole sentence, so the
+    # final segments are what is kept; without any final segment the fragments are joined.
+    arm = ScriptedArm(
+        startup=[
+            BridgeEvent("input_transcript", 1.0, {"text": "CH", "finished": False}),
+            BridgeEvent("input_transcript", 1.1, {"text": "CH-2 low pressure", "finished": True}),
+            BridgeEvent("output_transcript", 1.2, {"text": "Which", "finished": False}),
+            BridgeEvent("output_transcript", 1.3, {"text": "Which priority?", "finished": True}),
+            BridgeEvent("audio", 1.4, b"\x01\x00"),
+            BridgeEvent("turn_complete", 1.5, None),
+        ]
+    )
+    result = await run_trial(lambda: arm, spec(tmp_path), **FAST)
+    assert result.metrics["heard"] == "CH-2 low pressure"
+    assert result.metrics["said"] == "Which priority?"
+
+    partial_only = ScriptedArm(
+        startup=[
+            BridgeEvent("output_transcript", 1.0, {"text": "Hel", "finished": False}),
+            BridgeEvent("output_transcript", 1.1, {"text": "lo", "finished": False}),
+            BridgeEvent("audio", 1.2, b"\x01\x00"),
+        ]
+    )
+    result = await run_trial(lambda: partial_only, spec(tmp_path), **FAST)
+    assert result.metrics["said"] == "Hello" and result.metrics["heard"] == ""
