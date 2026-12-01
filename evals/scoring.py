@@ -1,0 +1,149 @@
+"""State-based scoring: a trial succeeds if the database ends up right.
+
+Nothing here reads a transcript. What the voice agent said can sound right and be
+wrong; what is in the work-order table cannot.
+"""
+
+from collections.abc import Sequence
+from dataclasses import dataclass
+
+from gva.tags import normalize_asset_tag
+
+
+@dataclass(frozen=True)
+class ToolCallRec:
+    name: str
+    args: dict
+    t: float
+
+
+@dataclass(frozen=True)
+class ExpectedCall:
+    name: str
+    args: dict
+
+
+@dataclass(frozen=True)
+class OpenRow:
+    asset_tag: str
+    priority: str
+    fault_keywords: list[str]
+
+
+@dataclass(frozen=True)
+class Expected:
+    open_rows: list[OpenRow]
+    calls: list[ExpectedCall]
+    cite_ids: list[str]
+
+
+@dataclass(frozen=True)
+class Score:
+    task_success: bool
+    tool_name_ok: bool
+    args_ok: bool
+    extra_open_rows: int
+    stale_drafts: int
+    cite_hit: bool
+
+
+def expected_from_spike(row: dict) -> Expected:
+    """Build the expectation for the Tuesday stub tool from an utterance row."""
+    spec = row["spike_expected"]
+    return Expected(
+        open_rows=[
+            OpenRow(
+                asset_tag=spec["asset_tag"],
+                priority=spec["priority"],
+                fault_keywords=list(spec["fault_keywords"]),
+            )
+        ],
+        calls=[
+            ExpectedCall(
+                "log_fault",
+                {"asset_tag": spec["asset_tag"], "priority": spec["priority"]},
+            )
+        ],
+        cite_ids=[],
+    )
+
+
+def _row_matches(expected: OpenRow, actual: dict) -> bool:
+    if normalize_asset_tag(actual["asset_tag"]) != normalize_asset_tag(
+        expected.asset_tag
+    ):
+        return False
+    if actual["priority"] != expected.priority:
+        return False
+    summary = actual["fault_summary_en"].lower()
+    return any(keyword.lower() in summary for keyword in expected.fault_keywords)
+
+
+def _match_one_to_one(
+    expected_rows: Sequence[OpenRow], actual_rows: Sequence[dict]
+) -> bool:
+    if len(expected_rows) != len(actual_rows):
+        return False
+
+    def assign(index: int, used: frozenset[int]) -> bool:
+        if index == len(expected_rows):
+            return True
+        for position, row in enumerate(actual_rows):
+            if (
+                position not in used
+                and _row_matches(expected_rows[index], row)
+                and assign(index + 1, used | {position})
+            ):
+                return True
+        return False
+
+    return assign(0, frozenset())
+
+
+def _args_match(expected: ExpectedCall, recorded: ToolCallRec) -> bool:
+    for key, wanted in expected.args.items():
+        got = recorded.args.get(key)
+        if key == "asset_tag":
+            if got is None or normalize_asset_tag(str(got)) != normalize_asset_tag(
+                str(wanted)
+            ):
+                return False
+        elif got != wanted:
+            return False
+    return True
+
+
+def score_trial(
+    expected: Expected,
+    calls: Sequence[ToolCallRec],
+    before: dict,
+    after: dict,
+    search_hits: Sequence[str] = (),
+) -> Score:
+    """Score one trial from the database snapshots, not from what was said."""
+    seen_before = {row["wo_id"] for row in before.get("work_orders", [])}
+    new_open = [
+        row
+        for row in after.get("work_orders", [])
+        if row["status"] == "OPEN" and row["wo_id"] not in seen_before
+    ]
+
+    drafts_before = {d["draft_id"] for d in before.get("drafts", [])}
+    stale = sum(
+        1
+        for draft in after.get("drafts", [])
+        if draft["draft_id"] not in drafts_before and draft["status"] != "COMMITTED"
+    )
+
+    recorded_names = {call.name for call in calls}
+    return Score(
+        task_success=_match_one_to_one(expected.open_rows, new_open),
+        tool_name_ok=all(c.name in recorded_names for c in expected.calls),
+        args_ok=all(
+            any(call.name == c.name and _args_match(c, call) for call in calls)
+            for c in expected.calls
+        ),
+        extra_open_rows=max(0, len(new_open) - len(expected.open_rows)),
+        stale_drafts=stale,
+        cite_hit=any(cite in set(search_hits) for cite in expected.cite_ids),
+    )
