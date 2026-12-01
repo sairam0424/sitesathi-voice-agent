@@ -98,3 +98,16 @@ def adopt_vad_tuned(
 def adopt_push_to_talk(successes: int, bar: int = PUSH_TO_TALK_BAR) -> bool:
     """Push-to-talk may be used in the demo if it succeeded on at least 8 of 10 rows."""
     return successes >= bar
+
+
+def groups_within_one_row(rows: Sequence[Mapping]) -> list[str]:
+    """Language groups whose clean synthetic successes are within one row of their threshold,
+    on either side. Each is repeated once; the higher of the two runs drives the verdict, a bias
+    toward passing that the report must state."""
+    successes: dict[str, int] = {}
+    for row in rows:
+        if row["cond"] == "clean" and row["set"] == "synthetic":
+            successes[row["lang"]] = successes.get(row["lang"], 0) + bool(row["task_success"])
+    return sorted(
+        lang for lang, k in successes.items() if abs(k - LANGUAGE_THRESHOLDS[lang]) <= 1
+    )

@@ -108,3 +108,19 @@ def test_tuned_vad_and_push_to_talk_need_their_stated_bars():
     assert adopt_vad_tuned(8, 15, 11) is False  # haan under 9 of 10
     assert adopt_vad_tuned(None, 15, 11) is False  # the tuned repeat was never run
     assert adopt_push_to_talk(8) is True and adopt_push_to_talk(7) is False
+
+
+def test_groups_within_one_row_of_their_threshold_are_repeated():
+    from evals.decisions import groups_within_one_row
+
+    everything = (
+        rows("hinglish", 6, 8)  # at the threshold of 6
+        + rows("tanglish", 3, 8)  # three short
+        + rows("hindi", 1, 4)  # two short of 3
+        + rows("tamil", 2, 4)  # one short of 3
+        + rows("english", 6, 6)  # one above 5
+    )
+    assert groups_within_one_row(everything) == ["english", "hinglish", "tamil"]
+    # Only clean synthetic rows count; real recordings and noisy rows do not move a group.
+    noisy = [{**r, "cond": "snr5"} for r in rows("tamil", 3, 4)] + rows("tamil", 0, 4, set_name="real")
+    assert groups_within_one_row(noisy) == []
