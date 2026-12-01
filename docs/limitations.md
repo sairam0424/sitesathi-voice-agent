@@ -25,6 +25,15 @@ elsewhere is directional: small samples, one machine, one network, synthetic dat
   25 of them the tool, priority and fault summary were right; in one the summary was too vague to
   match ("Fault reported"). The scorer's `args_ok` checks only the tag and the priority, so that
   one is visible in the data but not in that column.
+* **Languages.** On clean synthetic audio the tool-using rows scored Hinglish 6 of 8 (5 of 8 on a
+  repeat), Tanglish 3 of 8, Hindi 1 of 4, Tamil 2 of 4 and English 5 of 6. By the plan's thresholds
+  only Hinglish (marginal, on the higher of two runs) and English pass; Tanglish, Hindi and Tamil
+  fail and are not claimed. Hindi and Tamil sentences are also unreviewed (above). At 5 dB noise
+  only English held (5 of 6; Hinglish 2 of 8, the rest 0 of 4 or 0 of 8). Only a few trials per
+  group, so these are indications, not rates.
+* **The agent answers other people's speech.** Steady noise drew no reaction in 12 of 12 trials, but
+  background speech drew a spoken reply in 11 of 12. It cannot tell who is addressing it, and push-to-
+  talk (7 of 10 in the one trial set, below the bar of 8) is not shown to fix that.
 * **Very short utterances were not answered.** Clips of about half a second ("haan", "hello",
   "nahi") produced no model event at all in 40 of 40 trials, under default and tuned voice
   detection. The control clips of normal "yes" and "no" length (1.2 to 1.5 s) were answered in
@@ -100,7 +109,7 @@ elsewhere is directional: small samples, one machine, one network, synthetic dat
 say more than the measurements support: that the guard protects against wrong saves from "noise
 or a mistyped asset tag" (it covers interruptions during the grace wait; noise can stand in for a
 yes, and a mis-heard tag is caught only if the technician notices it in the spelled-out
-read-back), and its early cost estimate of $0.026 to $0.035 per minute (the measured range in
+read-back), and that the agent handles Hinglish or Tanglish (Tanglish failed the language check), and its early cost estimate of $0.026 to $0.035 per minute (the measured range in
 spike A is about $0.047 to $0.163 per minute under the `per_message` reading).
 
 ## Gemini Enterprise

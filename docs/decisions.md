@@ -149,3 +149,73 @@ the read-back that the technician already answers with a yes or a no, and not to
 first. This is an authoring decision made before the first product baseline; later prompt
 changes are tuning and are bounded by the plan (at most three, each kept only if the tuning
 metric does not fall).
+
+## T6: Spike B findings (2026-12-02)
+
+All figures are directional (n shown, synthetic voices, one machine). Raw trials are in
+`evals/results/spikeB`; the first DT1 trial is kept there as a record of a harness fault (below) and
+the rerun is in `evals/results/spikeB-dt1`.
+
+*   **S13, what happens during a slow tool (search behaviour):** with `BLOCKING` the model waits for the
+    3 s tool, then speaks (first audio about 4.5 s after the end of the question). With `unset` and
+    with `NON_BLOCKING` the event trace is `tool_call` and then a `turn_complete` about a millisecond
+    later, and no `tool_result` reached the trial before it ended. Audio spoken while the tool was
+    pending: a median of 0 ms in all three (n=5 each). The rule needs NON_BLOCKING to add at least
+    1,000 ms, so the setting stays **`BLOCKING`**. Limit of this evidence: the trial's quiet window
+    (3 s) ended about when the 3 s tool returned, so what the model does after a late result under
+    `unset` or `NON_BLOCKING` was not observed. Also, `unset` behaves like `NON_BLOCKING` here, not
+    like `BLOCKING`, so the setting must be explicit.
+*   **SC, the user interrupts while a tool is running:** 5 of 5 trials reported `interrupted` 226 to
+    237 ms after the interruption began; the slow write **still finished and stored its row** (1 row
+    in each trial, matching the source's prediction), the late function response was delivered, and
+    the session neither errored nor closed (the trials ran on for about 50 s). So an interruption
+    cannot be relied on to stop a tool that has already started; the commit's protection is the grace
+    wait before it writes.
+*   **S4/S5, accuracy on the tool-using rows (log_fault stub, V1):** clean 17 of 30; 5 dB noise 7 of 30;
+    no silent trials in either. Per language (clean): Hinglish 6/8, Tanglish 3/8, Hindi 1/4, Tamil
+    2/4, English 5/6; at 5 dB: Hinglish 2/8, Tanglish 0/8, Hindi 0/4, Tamil 0/4, English 5/6. Failures
+    are mostly the asset tag (spike A); no recordings of the twin utterances exist, so no group can be
+    `inconclusive`.
+*   **S4b, tuned voice detection at 5 dB:** 4 of 20 against 3 of 20 for the default on the same
+    rows, and the tuned `haan` repeat answered 0 of 10, so **tuned voice detection is not adopted**.
+*   **S9b, push-to-talk:** 7 of 10 on U01 to U10 (no silent trials). The bar is 8, so push-to-talk is
+    **not adopted**: the demo uses automatic detection with the "no reply yet" indicator, and
+    push-to-talk is documented as unproven.
+*   **S9, noise and chatter (default detection):** steady noise (4 clips, 3 times each) drew no model
+    reaction in 12 of 12 trials. Background speech (4 clips, 3 times each) drew a **model reply in
+    11 of 12 trials**, with no tool call in any of them. The agent answers other people's speech;
+    it has no way to tell who is addressing it.
+*   **DT1, the read-back dialog (first run):** `prepare_fault` ran, the read-back was spoken (14 audio
+    chunks) and `turn_complete` followed, so a `turn_complete` does come after the read-back audio, as
+    the guard assumes. Then the follow-up "yes" was sent and the model produced nothing: the
+    follow-up had only 500 ms of silence after it. That is a harness fault (fixed and tested), so this
+    trial says nothing about the model's response to a yes; the rerun does.
+*   **Settings adopted:** `PRODUCT_SETTINGS` stays at the defaults (no language code, default voice
+    detection, `BLOCKING`); `SEARCH_TOOL_BEHAVIOR` stays `BLOCKING`.
+*   **DT1 rerun with the fixed harness (`evals/results/spikeB-dt1`):** the whole dialog completed. Event
+    order: `prepare_fault` call and result, the spoken read-back (20 audio chunks), `turn_complete`,
+    then the follow-up "yes", then the `commit_fault` call and result (`committed`), the spoken
+    confirmation, `turn_complete`. The task scored a success and the trial lasted 21.6 s. So a
+    `turn_complete` does arrive between the read-back and the user's answer, as the guard assumes,
+    and the model commits only after the yes (n=1; this is an existence check, not a rate).
+
+### Language verdict (the plan's go/no-go)
+
+Clean synthetic rows against the thresholds (Hinglish 6 of 8, Tanglish 6 of 8, Hindi 3 of 4, Tamil 3
+of 4, English 5 of 6). Groups within one row of their threshold were repeated once (Hinglish,
+Tamil, English); **the higher of the two runs drives the verdict, which favours passing, and the
+report says so.**
+
+| group | first run | repeat | verdict |
+| :--- | ---: | ---: | :--- |
+| Hinglish | 6 of 8 | 5 of 8 | pass, on the higher run only |
+| Tanglish | 3 of 8 | not repeated (three short) | fail |
+| Hindi | 1 of 4 | not repeated (two short) | fail |
+| Tamil | 2 of 4 | 2 of 4 | fail |
+| English | 5 of 6 | 5 of 6 | pass |
+
+No recordings of the twin utterances exist, so nothing can be `inconclusive`. By the rule, the groups
+that fail (Tanglish, Hindi, Tamil) are dropped from the demo and from any claim in the submission
+text; the claimed languages narrow to Hinglish (marginal) and English. At 5 dB noise only English held
+(5 of 6); Hinglish fell to 2 of 8 and the rest to 0. The submitted idea text mentions Tanglish; that is
+corrected in `docs/limitations.md` and must not be repeated in any later submission text.
