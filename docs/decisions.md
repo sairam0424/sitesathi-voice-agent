@@ -219,3 +219,20 @@ that fail (Tanglish, Hindi, Tamil) are dropped from the demo and from any claim 
 text; the claimed languages narrow to Hinglish (marginal) and English. At 5 dB noise only English held
 (5 of 6); Hinglish fell to 2 of 8 and the rest to 0. The submitted idea text mentions Tanglish; that is
 corrected in `docs/limitations.md` and must not be repeated in any later submission text.
+
+## Harness fault found by the first product baseline (2026-12-02)
+
+The review (`docs/review/pass-1.md`, L2) found trials running to the 60 s hard cap after a trailing
+event. The first fix made every event extend the quiet timer. The first product baseline then showed
+the cost of that: each successful trial had one usage record and no final `turn_complete`, so cost per
+work order ($0.0073, low equal to high) and trial durations were understated. The cause is that this
+API sends `turn_complete` several seconds after a turn's audio burst (4.5 to 6.7 s in DT1), so a
+timer that counts from the last audio chunk cuts a still-generating turn off, and a commit that came
+late could have been missed in the "never committed" count too.
+
+Fix: audio, tool calls and interruptions disarm the timer until that turn's `turn_complete`; usage
+reports, late tool results and transcripts do not (a regression test with a slow second turn fails
+before the change). The flawed run is kept, unedited, in
+`evals/results/baseline-superseded-early-cutoff` and **must not be quoted**; its task-success count
+(17 of 40) came from the database and may be affected only through cut-off commits. The baseline was
+rerun in `evals/results/baseline`.
