@@ -1,0 +1,10 @@
+.env
+.venv/
+evals/audio/
+.denylist
+data/
+__pycache__/
+.coverage
+htmlcov/
+.DS_Store
+*.egg-info/
