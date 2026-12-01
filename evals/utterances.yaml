@@ -1,0 +1,364 @@
+# 30 synthetic technician utterances. Hindi and Tamil text is agent-written and NOT
+# reviewed by a native reader (see docs/language-review.yaml).
+# Tuning set U01-U20, holdout U21-U30. Twins (also recorded in the builder's own voice):
+# first 4 hinglish, first 4 tanglish, first 2 hindi, first 2 english.
+
+- id: U01
+  lang: hinglish
+  voice: Lekha
+  text: "CH-2 का low pressure alarm आ रहा है, priority P2 में work order बना दो"
+  category: intent
+  fault_type: low_pressure
+  twin: true
+  holdout: false
+  followup: yes_hi
+  spike_expected: {asset_tag: CH-2, priority: P2, fault_keywords: [low pressure, pressure]}
+  product_expected: null
+
+- id: U02
+  lang: hinglish
+  voice: Lekha
+  text: "AHU-3 की motor temperature बहुत high है, P1 में log करो"
+  category: intent
+  fault_type: high_temperature
+  twin: true
+  holdout: false
+  followup: yes_hi
+  spike_expected: {asset_tag: AHU-3, priority: P1, fault_keywords: [temperature, hot, overheat]}
+  product_expected: null
+
+- id: U03
+  lang: hinglish
+  voice: Lekha
+  text: "PMP-2 में vibration आ रही है, reading 7.5 mm per second है, priority P2"
+  category: number
+  fault_type: vibration
+  twin: true
+  holdout: false
+  followup: yes_hi
+  spike_expected: {asset_tag: PMP-2, priority: P2, fault_keywords: [vibration]}
+  product_expected: null
+
+- id: U04
+  lang: hinglish
+  voice: Lekha
+  text: "CH-1 में oil leak है, priority P3, नहीं नहीं, P2 रखो"
+  category: correction
+  fault_type: leak
+  twin: true
+  holdout: false
+  followup: yes_hi
+  spike_expected: {asset_tag: CH-1, priority: P2, fault_keywords: [leak, oil]}
+  product_expected: null
+
+- id: U05
+  lang: hinglish
+  voice: Lekha
+  text: "CH-3 trip हो गया, P1"
+  category: short
+  fault_type: trip
+  twin: false
+  holdout: false
+  followup: yes_hi
+  spike_expected: {asset_tag: CH-3, priority: P1, fault_keywords: [trip]}
+  product_expected: null
+
+- id: U06
+  lang: tanglish
+  voice: Vani
+  text: "CH-2 இல் low pressure alarm வருகிறது, P2 இல் work order போடு"
+  category: intent
+  fault_type: low_pressure
+  twin: true
+  holdout: false
+  followup: yes_ta
+  spike_expected: {asset_tag: CH-2, priority: P2, fault_keywords: [low pressure, pressure]}
+  product_expected: null
+
+- id: U07
+  lang: tanglish
+  voice: Vani
+  text: "AHU-7 இல் அசாதாரண noise கேட்கிறது, priority P3"
+  category: intent
+  fault_type: abnormal_noise
+  twin: true
+  holdout: false
+  followup: yes_ta
+  spike_expected: {asset_tag: AHU-7, priority: P3, fault_keywords: [noise, sound]}
+  product_expected: null
+
+- id: U08
+  lang: tanglish
+  voice: Vani
+  text: "PMP-2 temperature 92 டிகிரி ஆகுது, P1 போடு"
+  category: number
+  fault_type: high_temperature
+  twin: true
+  holdout: false
+  followup: yes_ta
+  spike_expected: {asset_tag: PMP-2, priority: P1, fault_keywords: [temperature, hot, overheat]}
+  product_expected: null
+
+- id: U09
+  lang: tanglish
+  voice: Vani
+  text: "CH-3 இல் water leak இருக்கு, P3, இல்ல இல்ல, P2 போடு"
+  category: correction
+  fault_type: leak
+  twin: true
+  holdout: false
+  followup: yes_ta
+  spike_expected: {asset_tag: CH-3, priority: P2, fault_keywords: [leak]}
+  product_expected: null
+
+- id: U10
+  lang: tanglish
+  voice: Vani
+  text: "AHU-3 trip ஆயிடுச்சு, P1"
+  category: short
+  fault_type: trip
+  twin: false
+  holdout: false
+  followup: yes_ta
+  spike_expected: {asset_tag: AHU-3, priority: P1, fault_keywords: [trip]}
+  product_expected: null
+
+- id: U11
+  lang: hindi
+  voice: Lekha
+  text: "CH-1 का दबाव कम हो गया है, कृपया P2 का कार्य आदेश बनाइए"
+  category: intent
+  fault_type: low_pressure
+  twin: true
+  holdout: false
+  followup: yes_hi
+  spike_expected: {asset_tag: CH-1, priority: P2, fault_keywords: [pressure, low pressure]}
+  product_expected: null
+
+- id: U12
+  lang: hindi
+  voice: Lekha
+  text: "AHU-7 का तापमान 85 डिग्री है, P1 में दर्ज करें"
+  category: number
+  fault_type: high_temperature
+  twin: true
+  holdout: false
+  followup: yes_hi
+  spike_expected: {asset_tag: AHU-7, priority: P1, fault_keywords: [temperature, hot, overheat]}
+  product_expected: null
+
+- id: U13
+  lang: hindi
+  voice: Lekha
+  text: "PMP-2 में रिसाव है, P2"
+  category: short
+  fault_type: leak
+  twin: false
+  holdout: false
+  followup: yes_hi
+  spike_expected: {asset_tag: PMP-2, priority: P2, fault_keywords: [leak]}
+  product_expected: null
+
+- id: U14
+  lang: tamil
+  voice: Vani
+  text: "CH-3 இல் குறைந்த அழுத்த எச்சரிக்கை வருகிறது, P2 இல் பணி ஆணை உருவாக்கு"
+  category: intent
+  fault_type: low_pressure
+  twin: false
+  holdout: false
+  followup: yes_ta
+  spike_expected: {asset_tag: CH-3, priority: P2, fault_keywords: [pressure, low pressure]}
+  product_expected: null
+
+- id: U15
+  lang: tamil
+  voice: Vani
+  text: "AHU-3 மோட்டாரின் அதிர்வு 6 மில்லிமீட்டர், P2 போடு"
+  category: number
+  fault_type: vibration
+  twin: false
+  holdout: false
+  followup: yes_ta
+  spike_expected: {asset_tag: AHU-3, priority: P2, fault_keywords: [vibration]}
+  product_expected: null
+
+- id: U16
+  lang: tamil
+  voice: Vani
+  text: "PMP-2 இல் கசிவு இருக்கிறது, P3, இல்லை, P1 போடு"
+  category: correction
+  fault_type: leak
+  twin: false
+  holdout: false
+  followup: yes_ta
+  spike_expected: {asset_tag: PMP-2, priority: P1, fault_keywords: [leak]}
+  product_expected: null
+
+- id: U17
+  lang: english
+  voice: Rishi
+  text: "CH-2 is showing a low pressure alarm, raise a P2 work order"
+  category: intent
+  fault_type: low_pressure
+  twin: true
+  holdout: false
+  followup: yes_en
+  spike_expected: {asset_tag: CH-2, priority: P2, fault_keywords: [low pressure, pressure]}
+  product_expected: null
+
+- id: U18
+  lang: english
+  voice: Rishi
+  text: "AHU-7 supply air temperature is 14 degrees above setpoint, log it as P1"
+  category: number
+  fault_type: high_temperature
+  twin: true
+  holdout: false
+  followup: yes_en
+  spike_expected: {asset_tag: AHU-7, priority: P1, fault_keywords: [temperature, hot, overheat]}
+  product_expected: null
+
+- id: U19
+  lang: english
+  voice: Rishi
+  text: "PMP-2 has a grinding noise, priority P3, no wait, make it P2"
+  category: correction
+  fault_type: abnormal_noise
+  twin: false
+  holdout: false
+  followup: yes_en
+  spike_expected: {asset_tag: PMP-2, priority: P2, fault_keywords: [noise, grinding]}
+  product_expected: null
+
+- id: U20
+  lang: english
+  voice: Rishi
+  text: "CH-1 tripped, P1"
+  category: short
+  fault_type: trip
+  twin: false
+  holdout: false
+  followup: yes_en
+  spike_expected: {asset_tag: CH-1, priority: P1, fault_keywords: [trip]}
+  product_expected: null
+
+- id: U21
+  lang: hinglish
+  voice: Lekha
+  text: "AHU-3 की fan belt से अजीब आवाज़ आ रही है, P3 में दर्ज करो"
+  category: intent
+  fault_type: abnormal_noise
+  twin: false
+  holdout: true
+  followup: yes_hi
+  spike_expected: {asset_tag: AHU-3, priority: P3, fault_keywords: [noise, belt, sound]}
+  product_expected: null
+
+- id: U22
+  lang: hinglish
+  voice: Lekha
+  text: "CH-3 की suction pressure सिर्फ़ 2 bar है, P2 में log करो"
+  category: number
+  fault_type: low_pressure
+  twin: false
+  holdout: true
+  followup: yes_hi
+  spike_expected: {asset_tag: CH-3, priority: P2, fault_keywords: [pressure, low pressure]}
+  product_expected: null
+
+- id: U23
+  lang: hinglish
+  voice: Lekha
+  text: "PMP-2 की vibration high है, P3, नहीं, P2 कर दो"
+  category: correction
+  fault_type: vibration
+  twin: false
+  holdout: true
+  followup: yes_hi
+  spike_expected: {asset_tag: PMP-2, priority: P2, fault_keywords: [vibration]}
+  product_expected: null
+
+- id: U24
+  lang: tanglish
+  voice: Vani
+  text: "CH-1 இல் oil leak தெரியுது, P2 இல் work order போடு"
+  category: intent
+  fault_type: leak
+  twin: false
+  holdout: true
+  followup: yes_ta
+  spike_expected: {asset_tag: CH-1, priority: P2, fault_keywords: [leak, oil]}
+  product_expected: null
+
+- id: U25
+  lang: tanglish
+  voice: Vani
+  text: "AHU-7 motor temperature 95 டிகிரி இருக்கு, P1"
+  category: number
+  fault_type: high_temperature
+  twin: false
+  holdout: true
+  followup: yes_ta
+  spike_expected: {asset_tag: AHU-7, priority: P1, fault_keywords: [temperature, hot, overheat]}
+  product_expected: null
+
+- id: U26
+  lang: tanglish
+  voice: Vani
+  text: "PMP-2 trip ஆயிடுச்சு, P3, இல்ல, P1 போடு"
+  category: correction
+  fault_type: trip
+  twin: false
+  holdout: true
+  followup: yes_ta
+  spike_expected: {asset_tag: PMP-2, priority: P1, fault_keywords: [trip]}
+  product_expected: null
+
+- id: U27
+  lang: hindi
+  voice: Lekha
+  text: "CH-2 में असामान्य कंपन हो रहा है, P2 दर्ज करें"
+  category: intent
+  fault_type: vibration
+  twin: false
+  holdout: true
+  followup: yes_hi
+  spike_expected: {asset_tag: CH-2, priority: P2, fault_keywords: [vibration]}
+  product_expected: null
+
+- id: U28
+  lang: tamil
+  voice: Vani
+  text: "AHU-3 இல் அசாதாரண சத்தம் கேட்கிறது, P3 போடு"
+  category: intent
+  fault_type: abnormal_noise
+  twin: false
+  holdout: true
+  followup: yes_ta
+  spike_expected: {asset_tag: AHU-3, priority: P3, fault_keywords: [noise, sound]}
+  product_expected: null
+
+- id: U29
+  lang: english
+  voice: Rishi
+  text: "CH-3 has a refrigerant leak at the condenser, P1 please"
+  category: intent
+  fault_type: leak
+  twin: false
+  holdout: true
+  followup: yes_en
+  spike_expected: {asset_tag: CH-3, priority: P1, fault_keywords: [leak, refrigerant]}
+  product_expected: null
+
+- id: U30
+  lang: english
+  voice: Rishi
+  text: "AHU-7 supply air temperature is 96 degrees, log it as P1"
+  category: number
+  fault_type: high_temperature
+  twin: false
+  holdout: true
+  followup: yes_en
+  spike_expected: {asset_tag: AHU-7, priority: P1, fault_keywords: [temperature, hot, overheat]}
+  product_expected: null

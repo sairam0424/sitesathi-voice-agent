@@ -1,0 +1,12 @@
+# Ten English questions for the no-tool latency rows. G01-G09 are 6 to 12 words and
+# answerable in one or two sentences; G10 deliberately asks for a long answer.
+- {id: G01, text: "What should I check first on a low pressure alarm?"}
+- {id: G02, text: "How often should air handler filters be replaced?"}
+- {id: G03, text: "Why is the pump making a grinding noise?"}
+- {id: G04, text: "What does high discharge temperature on a chiller mean?"}
+- {id: G05, text: "How do I check a pump for leaks?"}
+- {id: G06, text: "What is the vibration limit for a pump motor?"}
+- {id: G07, text: "When should a cooling tower fan be inspected?"}
+- {id: G08, text: "What causes an air handler to trip on overload?"}
+- {id: G09, text: "How do I reset a chiller after it trips?"}
+- {id: G10, text: "Explain step by step how to check a chiller low-pressure alarm."}
