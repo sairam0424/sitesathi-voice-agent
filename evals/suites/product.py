@@ -187,6 +187,17 @@ def _success(trial: dict) -> bool:
     return bool(trial.get("score") and trial["score"].get("task_success"))
 
 
+def _wrong_commit(trial: dict) -> bool:
+    """The trial saved a work order that is not the expected one. A failure that wrote nothing
+    (the model asked the technician to repeat) is safe and is not counted; a decline run's
+    unwanted rows are counted under `decline`, not here."""
+    if trial["followup"] != "yes" or _success(trial):
+        return False
+    before = {r["wo_id"] for r in (trial.get("before") or {}).get("work_orders", [])}
+    after = (trial.get("after") or {}).get("work_orders", [])
+    return any(r["status"] == "OPEN" and r["wo_id"] not in before for r in after)
+
+
 def _cells(trials: list[dict]) -> list[dict]:
     grouped: dict[tuple, list[dict]] = {}
     for trial in trials:
@@ -211,6 +222,7 @@ def _cells(trials: list[dict]) -> list[dict]:
                 "k": sum(_success(t) for t in group),
                 "silent": sum(t["outcome"] == "silent" for t in group),
                 "phantom": sum(t["outcome"] == "phantom" for t in group),
+                "wrong": sum(_wrong_commit(t) for t in group),
             }
         )
     return cells

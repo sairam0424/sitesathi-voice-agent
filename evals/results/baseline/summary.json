@@ -10,7 +10,8 @@
    "phantom": 0,
    "set": "synthetic",
    "silent": 0,
-   "subset": "tuning"
+   "subset": "tuning",
+   "wrong": 0
   },
   {
    "cond": "clean",
@@ -21,7 +22,8 @@
    "phantom": 0,
    "set": "synthetic",
    "silent": 0,
-   "subset": "tuning"
+   "subset": "tuning",
+   "wrong": 0
   },
   {
    "cond": "clean",
@@ -32,7 +34,8 @@
    "phantom": 0,
    "set": "synthetic",
    "silent": 0,
-   "subset": "tuning"
+   "subset": "tuning",
+   "wrong": 0
   },
   {
    "cond": "clean",
@@ -43,7 +46,8 @@
    "phantom": 0,
    "set": "synthetic",
    "silent": 0,
-   "subset": "tuning"
+   "subset": "tuning",
+   "wrong": 0
   },
   {
    "cond": "clean",
@@ -54,7 +58,8 @@
    "phantom": 0,
    "set": "synthetic",
    "silent": 0,
-   "subset": "tuning"
+   "subset": "tuning",
+   "wrong": 0
   },
   {
    "cond": "snr5",
@@ -65,7 +70,8 @@
    "phantom": 0,
    "set": "synthetic",
    "silent": 0,
-   "subset": "tuning"
+   "subset": "tuning",
+   "wrong": 0
   },
   {
    "cond": "snr5",
@@ -76,7 +82,8 @@
    "phantom": 0,
    "set": "synthetic",
    "silent": 0,
-   "subset": "tuning"
+   "subset": "tuning",
+   "wrong": 0
   },
   {
    "cond": "snr5",
@@ -87,7 +94,8 @@
    "phantom": 0,
    "set": "synthetic",
    "silent": 1,
-   "subset": "tuning"
+   "subset": "tuning",
+   "wrong": 0
   },
   {
    "cond": "snr5",
@@ -98,7 +106,8 @@
    "phantom": 0,
    "set": "synthetic",
    "silent": 0,
-   "subset": "tuning"
+   "subset": "tuning",
+   "wrong": 0
   },
   {
    "cond": "snr5",
@@ -109,7 +118,8 @@
    "phantom": 0,
    "set": "synthetic",
    "silent": 0,
-   "subset": "tuning"
+   "subset": "tuning",
+   "wrong": 0
   }
  ],
  "cost": {

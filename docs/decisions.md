@@ -236,3 +236,29 @@ before the change). The flawed run is kept, unedited, in
 `evals/results/baseline-superseded-early-cutoff` and **must not be quoted**; its task-success count
 (17 of 40) came from the database and may be affected only through cut-off commits. The baseline was
 rerun in `evals/results/baseline`.
+
+## Prompt tuning: iteration 1 rejected (2026-12-02)
+
+The corrected baseline (`evals/results/baseline`, tuning set, clean and 5 dB, one yes follow-up) scored
+`k_total` 16 of 40, with no wrong work order saved. Its 24 failures were half "the model asked the
+technician to repeat or supply something" (no `prepare_work_order` call: an unheard priority, or a
+rejected tag it asked about) and half a mis-heard tag that the store rejected as unknown. Probing
+four of them with transcripts showed the model behaving as designed each time; the one-follow-up
+harness has no way to answer a question, so these count as failures although a conversation could
+recover from them. How often a retry would succeed was not measured, and no figure is claimed for it.
+
+Iteration 1 added the site's asset list to the prompt (the plan's rule: one clause aimed at the
+largest failure category, a wrong or missing asset tag). `k_total` rose to 20 (`evals/results/tune-1`),
+which meets the plan's keep rule. But work orders saved for the wrong asset rose from **0 of 40 to 7
+of 40**: the model snapped mis-heard tags onto valid ones (U05 "CH-3" saved as AHU-3, U10 "AHU-3" as
+CH-1, U13 "PMP-2" as CH-2), right about a third of the time and wrong about two thirds, and the
+simulated technician always answers yes, so the harness cannot show whether a real one would catch
+the wrong spelled tag. A change that turns a safe "please repeat" into a wrong commit optimises a hit
+rate against the property this project exists to protect.
+
+**Decision (mine, to be overruled if the owner disagrees):** the clause is reverted. I added a second
+criterion to the plan's keep rule: success must not rise at the cost of more wrong-asset commits. Product
+cells now carry a `wrong` count (a failure that saved a row; a failure that wrote nothing is safe and
+not counted). Tuning stops after one iteration; the final prompt is the baseline prompt. The honest
+description of the product is therefore: when it mis-hears a tag it usually asks, and when it commits
+the read-back is the only safeguard, and that safeguard is not measured by the harness.

@@ -1,0 +1,153 @@
+{
+ "audio_manifest_sha256": "e5ba6e8c6d58aafab8b5df50d1e573d1be2a5a1b141daac6e3abfa59580f549c",
+ "cells": [
+  {
+   "cond": "clean",
+   "followup": "yes",
+   "k": 4,
+   "lang": "english",
+   "n": 4,
+   "phantom": 0,
+   "set": "synthetic",
+   "silent": 0,
+   "subset": "tuning",
+   "wrong": 0
+  },
+  {
+   "cond": "clean",
+   "followup": "yes",
+   "k": 2,
+   "lang": "hindi",
+   "n": 3,
+   "phantom": 0,
+   "set": "synthetic",
+   "silent": 0,
+   "subset": "tuning",
+   "wrong": 1
+  },
+  {
+   "cond": "clean",
+   "followup": "yes",
+   "k": 4,
+   "lang": "hinglish",
+   "n": 5,
+   "phantom": 0,
+   "set": "synthetic",
+   "silent": 0,
+   "subset": "tuning",
+   "wrong": 1
+  },
+  {
+   "cond": "clean",
+   "followup": "yes",
+   "k": 1,
+   "lang": "tamil",
+   "n": 3,
+   "phantom": 0,
+   "set": "synthetic",
+   "silent": 0,
+   "subset": "tuning",
+   "wrong": 0
+  },
+  {
+   "cond": "clean",
+   "followup": "yes",
+   "k": 3,
+   "lang": "tanglish",
+   "n": 5,
+   "phantom": 0,
+   "set": "synthetic",
+   "silent": 1,
+   "subset": "tuning",
+   "wrong": 1
+  },
+  {
+   "cond": "snr5",
+   "followup": "yes",
+   "k": 4,
+   "lang": "english",
+   "n": 4,
+   "phantom": 0,
+   "set": "synthetic",
+   "silent": 0,
+   "subset": "tuning",
+   "wrong": 0
+  },
+  {
+   "cond": "snr5",
+   "followup": "yes",
+   "k": 0,
+   "lang": "hindi",
+   "n": 3,
+   "phantom": 0,
+   "set": "synthetic",
+   "silent": 0,
+   "subset": "tuning",
+   "wrong": 0
+  },
+  {
+   "cond": "snr5",
+   "followup": "yes",
+   "k": 2,
+   "lang": "hinglish",
+   "n": 5,
+   "phantom": 0,
+   "set": "synthetic",
+   "silent": 0,
+   "subset": "tuning",
+   "wrong": 2
+  },
+  {
+   "cond": "snr5",
+   "followup": "yes",
+   "k": 0,
+   "lang": "tamil",
+   "n": 3,
+   "phantom": 0,
+   "set": "synthetic",
+   "silent": 0,
+   "subset": "tuning",
+   "wrong": 1
+  },
+  {
+   "cond": "snr5",
+   "followup": "yes",
+   "k": 0,
+   "lang": "tanglish",
+   "n": 5,
+   "phantom": 0,
+   "set": "synthetic",
+   "silent": 0,
+   "subset": "tuning",
+   "wrong": 1
+  }
+ ],
+ "cost": {
+  "median_call_minutes": 0.40093537673334745,
+  "median_wo_cost_hi_usd": 0.019470375,
+  "median_wo_cost_lo_usd": 0.014743125,
+  "n": 20
+ },
+ "cuts": [],
+ "decline": {
+  "commits_after_no": 0,
+  "n": 0
+ },
+ "fingerprint": "a7df28cae580d88246c42b050bbbf3380e58244eae57cbf20962f96d2b190e65",
+ "latency": {
+  "no_tool": {
+   "indicative": true,
+   "n": 11,
+   "p50_ms": 961.0581250162795,
+   "p95_ms": 1201.8094999948516
+  },
+  "tool": {
+   "indicative": true,
+   "n": 28,
+   "p50_ms": 1548.6740419873968,
+   "p95_ms": 1793.3297919807956
+  }
+ },
+ "schema": 1,
+ "suite": "product"
+}

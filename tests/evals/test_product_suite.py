@@ -265,3 +265,24 @@ def test_declared_tool_parameters_match_the_real_functions():
     functions = domain_tools.make_tool_functions(None, SessionGuard(), "s")
     actual = {name: list(inspect.signature(fn).parameters) for name, fn in functions.items()}
     assert product.TOOL_PARAMS == actual
+
+
+def test_summary_counts_wrong_commits_apart_from_failures_that_wrote_nothing(tmp_path):
+    # A failure that wrote nothing (the model asked to repeat) is safe; a failure that saved a
+    # work order which is not the expected one is the harmful kind and is counted on its own.
+    opened = {"work_orders": [{"wo_id": 1, "status": "OPEN"}]}
+    trials = [
+        trial_dict("U01", "hinglish", "clean", True, after=opened),  # a success
+        trial_dict("U02", "hinglish", "clean", False),  # failed, wrote nothing
+        trial_dict("U03", "hinglish", "clean", False, after=opened),  # failed AND wrote a row
+        trial_dict("U05", "hinglish", "clean", False, followup="no", after=opened),  # a decline, counted elsewhere
+    ]
+    for t in trials:
+        t["before"] = {"work_orders": []}
+    log = RunLog(tmp_path)
+    log.events_path.write_text("\n".join(json.dumps(t) for t in trials) + "\n", encoding="utf-8")
+
+    cells = {(c["followup"], c["cond"]): c for c in product.build_summary(log)["cells"]}
+
+    assert (cells[("yes", "clean")]["n"], cells[("yes", "clean")]["k"], cells[("yes", "clean")]["wrong"]) == (3, 1, 1)
+    assert cells[("no", "clean")]["wrong"] == 0
