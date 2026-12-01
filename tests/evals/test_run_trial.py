@@ -419,3 +419,28 @@ async def test_a_follow_up_that_gets_no_reply_ends_the_trial_after_the_silent_wi
 
     assert result.metrics["followup_sent"] is True
     assert result.duration_s < 4.0, result.duration_s  # not the 6 s cap: silent_s is 0.8
+
+
+class SlowSecondTurnArm(ScriptedArm):
+    """Answers like the real model: a turn_complete, then a second turn whose audio comes in a
+    burst and whose turn_complete (and usage) arrives several seconds after that audio."""
+
+    async def start(self, session_id):
+        async def play():
+            await asyncio.sleep(0.05)
+            for kind, data in [("audio", b"\x01\x00"), ("turn_complete", None)]:
+                await self.queue.put(ev(kind, data))
+            await asyncio.sleep(0.1)
+            await self.queue.put(ev("audio", b"\x02\x00"))  # the second turn starts...
+            await asyncio.sleep(0.9)  # ...and its turn_complete is slow: longer than quiet_s
+            await self.queue.put(ev("turn_complete"))
+            await self.queue.put(ev("usage", None))
+
+        self.player = asyncio.get_running_loop().create_task(play())
+
+
+async def test_a_later_turn_that_is_still_generating_is_not_cut_off_by_the_quiet_timer(tmp_path):
+    result = await run_trial(lambda: SlowSecondTurnArm(), spec(tmp_path), **FAST)
+    kinds = [entry[0] for entry in result.metrics["trace"]]
+    assert kinds.count("turn_complete") == 2, kinds  # it waited for the second turn to finish
+    assert result.duration_s < 3.0  # and then did not wait for the hard cap

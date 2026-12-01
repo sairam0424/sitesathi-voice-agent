@@ -26,6 +26,7 @@ Outcome = Literal["ok", "silent", "phantom", "rate_limited", "error"]
 RATE_LIMIT_MARKERS = ("429", "resource_exhausted", "quota")
 OUTPUT_BYTES_PER_MS = 48  # 24 kHz, 16-bit, mono
 TRACED_KINDS = ("audio", "tool_call", "tool_result", "interrupted", "turn_complete")
+TURN_ACTIVITY = ("audio", "tool_call", "interrupted")
 
 
 @dataclass(frozen=True)
@@ -215,6 +216,7 @@ class _Attempt:
         self.resent = False
         self.quiet_deadline: float | None = None
         self.quiet_armed = False  # a turn has completed, so silence can now end the trial
+        self.model_events = 0
         self.interrupt_triggered = False
 
     def _launch(self, coro: Any) -> asyncio.Task:
@@ -238,8 +240,9 @@ class _Attempt:
     async def _send_follow_up(self) -> None:
         self.obs.followup_sent = True
         clip = self.spec.follow.clip
+        seen = self.model_events
         await send_wav(self.arm, clip, _clip_ms(clip))  # the default 1.5 s of silence
-        if self.quiet_deadline is None:  # no reply yet: give up after the silent window
+        if self.model_events == seen:  # the model did nothing at all: give up after the window
             self.quiet_armed = True
             self.quiet_deadline = time.monotonic() + self.silent_s
             self.out.put_nowait(_WAKE)
@@ -299,6 +302,12 @@ class _Attempt:
             obs.error = event.data
             return True
         self._trace(event)
+        self.model_events += 1
+        if event.kind in TURN_ACTIVITY:
+            # A turn is under way. This API sends turn_complete several seconds after the audio
+            # burst, so only that turn_complete (not silence) may end the wait. Bookkeeping events
+            # (usage, a late tool result, transcripts) leave the timer as it was.
+            self.quiet_armed = False
 
         if event.kind == "audio":
             obs.model_activity = True
