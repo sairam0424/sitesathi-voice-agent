@@ -318,3 +318,53 @@ async def test_error_before_any_event_marks_setup_failed(tmp_path):
     assert result.outcome == "error"
     assert result.setup_failed is True
     assert result.attempts == 1
+
+
+async def test_audio_while_a_tool_is_pending_is_counted_apart(tmp_path):
+    arm = ScriptedArm(
+        startup=[
+            BridgeEvent("tool_call", 1.0, {"id": "c", "name": "slow_lookup", "args": {}}),
+            BridgeEvent("audio", 1.1, b"\x00" * 48000),  # 1,000 ms of 24 kHz audio
+            BridgeEvent("audio", 1.2, b"\x00" * 24000),  # 500 ms
+            BridgeEvent("tool_result", 1.3, {"id": "c", "name": "slow_lookup", "result": {}}),
+            BridgeEvent("audio", 1.4, b"\x00" * 48000),  # after the result: not counted
+        ]
+    )
+    result = await run_trial(lambda: arm, spec(tmp_path), **FAST)
+    assert result.metrics["audio_ms_while_tool_pending"] == 1500.0
+
+
+async def test_tool_results_after_the_interrupt_are_counted(tmp_path):
+    call = {"id": "c", "name": "slow_write", "args": {}}
+    arm = ScriptedArm(
+        [[("tool_call", call), ("audio", b"\x01\x00")]],
+        # The late result arrives after the interruption started (the second speech start).
+        on_speech_start={2: [("interrupted", None), ("tool_result", {"id": "c", "name": "slow_write", "result": {}})]},
+    )
+    interrupt = InterruptSpec(
+        clip=make_wav(tmp_path / "stop.wav", 0.2), trigger="tool_call", tool="slow_write", delay_ms=50
+    )
+    result = await run_trial(lambda: arm, spec(tmp_path, interrupt=interrupt), **FAST)
+    assert result.metrics["late_tool_results"] == 1
+
+
+async def test_trace_keeps_event_order_and_collapses_audio_runs(tmp_path):
+    arm = ScriptedArm(
+        startup=[
+            BridgeEvent("audio", 1.0, b"\x01\x00"),
+            BridgeEvent("audio", 1.1, b"\x01\x00"),
+            BridgeEvent("input_transcript", 1.15, {"text": "x", "finished": False}),  # not traced
+            BridgeEvent("tool_call", 1.2, {"id": "c", "name": "prepare_fault", "args": {}}),
+            BridgeEvent("tool_result", 1.3, {"id": "c", "name": "prepare_fault", "result": {}}),
+            BridgeEvent("audio", 1.4, b"\x01\x00"),
+            BridgeEvent("turn_complete", 1.5, None),
+        ]
+    )
+    result = await run_trial(lambda: arm, spec(tmp_path), **FAST)
+    assert [(e[0], e[2]) for e in result.metrics["trace"]] == [
+        ("audio", 2),
+        ("tool_call", "prepare_fault"),
+        ("tool_result", "prepare_fault"),
+        ("audio", 1),
+        ("turn_complete", None),
+    ]

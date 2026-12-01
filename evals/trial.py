@@ -24,6 +24,8 @@ from gva.live.runconfig import LiveSettings
 
 Outcome = Literal["ok", "silent", "phantom", "rate_limited", "error"]
 RATE_LIMIT_MARKERS = ("429", "resource_exhausted", "quota")
+OUTPUT_BYTES_PER_MS = 48  # 24 kHz, 16-bit, mono
+TRACED_KINDS = ("audio", "tool_call", "tool_result", "interrupted", "turn_complete")
 
 
 @dataclass(frozen=True)
@@ -176,6 +178,10 @@ class _Obs:
     after: dict | None = None
     duration_s: float = 0.0
     began: float = 0.0
+    pending_tools: int = 0
+    audio_ms_while_tool_pending: float = 0.0
+    late_tool_results: int = 0
+    trace: list = field(default_factory=list)
 
 
 async def _pump(arm: Any, out: asyncio.Queue) -> None:
@@ -252,6 +258,23 @@ class _Attempt:
         self.interrupt_triggered = True
         self._launch(self._send_interrupt())
 
+    def _trace(self, event: Any) -> None:
+        """Append [kind, ms since the attempt began, label] for the events that matter;
+        a run of audio chunks is one entry whose label counts the chunks."""
+        if event.kind not in TRACED_KINDS:
+            return
+        trace = self.obs.trace
+        if event.kind == "audio" and trace and trace[-1][0] == "audio":
+            trace[-1][2] += 1
+            return
+        if event.kind == "audio":
+            label = 1
+        elif event.kind in ("tool_call", "tool_result"):
+            label = event.data["name"]
+        else:
+            label = None
+        trace.append([event.kind, round((event.t - self.obs.began) * 1000), label])
+
     def _on_event(self, event: Any, now: float) -> bool:
         """Update observations from one bridge event. Returns True to stop (error)."""
         obs = self.obs
@@ -262,6 +285,7 @@ class _Attempt:
             return True
         if event.kind != "turn_complete":
             self.quiet_deadline = None
+        self._trace(event)
 
         if event.kind == "audio":
             obs.model_activity = True
@@ -269,11 +293,14 @@ class _Attempt:
             if obs.first_audio_t is None:
                 obs.first_audio_t = event.t
             obs.last_audio_t = event.t
+            if obs.pending_tools > 0:
+                obs.audio_ms_while_tool_pending += len(event.data) / OUTPUT_BYTES_PER_MS
             if obs.last_tool_result_t is not None and obs.answer_after_tool_ms is None:
                 obs.answer_after_tool_ms = (event.t - obs.last_tool_result_t) * 1000
             self._maybe_interrupt("first_audio")
         elif event.kind == "tool_call":
             obs.model_activity = True
+            obs.pending_tools += 1
             obs.tool_calls.append(
                 ToolCallRec(event.data["name"], event.data["args"], event.t)
             )
@@ -301,6 +328,11 @@ class _Attempt:
     def _on_tool_result(self, event: Any) -> None:
         obs, follow = self.obs, self.spec.follow
         name, result = event.data["name"], event.data["result"] or {}
+        obs.pending_tools = max(0, obs.pending_tools - 1)
+        if obs.interrupt_onset_t is not None and event.t > obs.interrupt_onset_t:
+            obs.late_tool_results += (
+                1  # the call was still running when the user interrupted
+            )
         obs.last_tool_result_t = event.t
         obs.answer_after_tool_ms = None
         self.saw_audio_since_tool = False
@@ -504,5 +536,8 @@ async def run_trial(
             "last_audio_t": obs.last_audio_t,
             "last_audio_before_interrupted_t": obs.last_audio_before_interrupted_t,
             "interrupt_onset_t": obs.interrupt_onset_t,
+            "audio_ms_while_tool_pending": obs.audio_ms_while_tool_pending,
+            "late_tool_results": obs.late_tool_results,
+            "trace": obs.trace,
         },
     )

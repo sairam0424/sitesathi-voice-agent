@@ -1,0 +1,71 @@
+"""Rules that turn Spike B measurements into decisions. All are directional: they say what
+the measured numbers support, not what is true in general."""
+
+import math
+from collections.abc import Mapping, Sequence
+from typing import Literal
+
+TUNING_IDS = tuple(f"U{n:02d}" for n in range(1, 21))
+# Clean synthetic rows that must succeed for a group to pass (constants table).
+LANGUAGE_THRESHOLDS = {"hinglish": 6, "tanglish": 6, "hindi": 3, "tamil": 3, "english": 5}
+CODE_MIXED = ("hinglish", "tanglish")  # the only groups that can be inconclusive
+TWIN_PASS_FRACTION = 0.75  # "3 of 4", rounded up to a whole row count
+NOISE_CLIP_PREFIXES = ("N", "C")
+
+
+def choose_variant(rows: Sequence[Mapping], margin: int = 4) -> Literal["V1", "V2"]:
+    """V2 wins only with at least `margin` more successes than V1 on U01 to U20; a variant
+    with any setup failure is excluded; ties and smaller differences go to V1."""
+    counts, excluded = {"V1": 0, "V2": 0}, set()
+    for row in rows:
+        if row["setup_failed"]:
+            excluded.add(row["variant"])
+        if row["utt_id"] in TUNING_IDS and row["task_success"]:
+            counts[row["variant"]] += 1
+    if excluded >= {"V1", "V2"}:
+        raise ValueError("both variants failed to set up")
+    if "V2" in excluded:
+        return "V1"
+    if "V1" in excluded:
+        return "V2"
+    return "V2" if counts["V2"] - counts["V1"] >= margin else "V1"
+
+
+def _is_noise_clip(utt_id: str) -> bool:
+    return utt_id[:1] in NOISE_CLIP_PREFIXES and utt_id[1:].isdigit()
+
+
+def silent_rate(trials: Sequence) -> float:
+    """Silent trials divided by speech-clip trials (noise and chatter clips excluded)."""
+    speech = [t for t in trials if not _is_noise_clip(t.utt_id)]
+    return sum(t.outcome == "silent" for t in speech) / len(speech) if speech else 0.0
+
+
+def phantom_rate(trials: Sequence) -> float:
+    """Phantom trials divided by noise-only plus chatter trials."""
+    noise = [t for t in trials if _is_noise_clip(t.utt_id)]
+    return sum(t.outcome == "phantom" for t in noise) / len(noise) if noise else 0.0
+
+
+def language_verdict(rows: Sequence[Mapping]) -> dict[str, str]:
+    """`pass`, `fail` or `inconclusive` for each language group present in the clean
+    synthetic rows. Hinglish and Tanglish are `inconclusive` when the synthetic rows fail
+    but at least 3 of 4 twin recordings (set `real`) succeed."""
+    synthetic: dict[str, list[bool]] = {}
+    real: dict[str, list[bool]] = {}
+    for row in rows:
+        if row["cond"] != "clean":
+            continue
+        bucket = synthetic if row["set"] == "synthetic" else real
+        bucket.setdefault(row["lang"], []).append(bool(row["task_success"]))
+
+    verdict = {}
+    for lang, results in synthetic.items():
+        if sum(results) >= LANGUAGE_THRESHOLDS[lang]:
+            verdict[lang] = "pass"
+            continue
+        twins = real.get(lang, [])
+        needed = math.ceil(TWIN_PASS_FRACTION * len(twins))
+        recovered = lang in CODE_MIXED and twins and sum(twins) >= needed
+        verdict[lang] = "inconclusive" if recovered else "fail"
+    return verdict
