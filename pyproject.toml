@@ -1,0 +1,43 @@
+[project]
+name = "gva"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+authors = [
+    { name = "sairam0424", email = "uggesairam0000@gmail.com" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.165.0",
+    "google-adk==2.15.1",
+    "google-genai>=2.34,<3",
+    "jinja2>=3.1.6",
+    "mcp<2",
+    "python-dotenv>=1.2.4",
+    "pyyaml>=6.0.4",
+    "uvicorn>=0.55.0",
+    "websockets>=15.0.1",
+]
+
+[project.scripts]
+gva = "gva:main"
+
+[build-system]
+requires = ["uv_build>=0.10.7,<0.11.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "httpx>=0.29.0",
+    "pytest>=9.2.0",
+    "pytest-asyncio>=1.5.0",
+    "pytest-cov>=7.1.0",
+    "ruff>=0.17.6",
+]
+
+[tool.pytest.ini_options]
+markers = ["live: tests that call the live Gemini API and need a key"]
+addopts = "-m 'not live'"
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+pythonpath = [".", "src"]
