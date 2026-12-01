@@ -90,4 +90,40 @@ a sentence that says more than the code does, is a finding.
 
 ## Findings
 
-(none yet)
+Reviewer: a fresh general-purpose agent with no part in writing the code, read-only, given the
+repository path and this file only. 1 HIGH, 9 MEDIUM, 7 LOW. The coding agent reproduced each
+finding before accepting it; a finding that changed code was fixed test first (the test failed
+before the change).
+
+| id | severity | finding | reproduced | disposition |
+| :--- | :--- | :--- | :--- | :--- |
+| H1 | HIGH | "right tool, priority and summary in every failed trial" is false for one of 26 (U20 under V2: summary "Fault reported"); the 26 come from 10 distinct utterances | yes, in `spikeA/events.jsonl` | corrected in `limitations.md`, `decisions.md` and the post draft |
+| M1 | MEDIUM | after the 120 s read-back limit the guard never recovers | yes, by a failing test | fixed in `guard.py`; test added |
+| M2 | MEDIUM | "heard in full" and "a yes was said" are not what the guard measures | yes, by reading | wording corrected in README, architecture, guard docstring; `limitations.md` says what heard and answered mean |
+| M3 | MEDIUM | a barge-in between the yes and the start of the commit call is not caught; docs say it is measured | yes, by reading | not changed (the plan covers the grace window only); listed in `limitations.md` with the stricter option left to the owner |
+| M4 | MEDIUM | a failed session setup leaks its slot | yes, by a failing test | fixed in `server.py`; test added |
+| M5 | MEDIUM | `docs/spike-results.md` does not exist; some figures have no results file; results untracked | yes | probe figures labelled as such in `decisions.md`; the report is rendered and the results committed with the Spike B docs |
+| M6 | MEDIUM | the cost range shown is `per_message` only, though docs say both bounds are shown | yes | `limitations.md` and `decisions.md` now say so, with the other reading's low figure |
+| M7 | MEDIUM | submitted idea text overstates the guard and understates cost | yes | erratum in `limitations.md`; the submitted record is not edited |
+| M8 | MEDIUM | a second fault on the same asset in one session is refused as a duplicate | yes | as designed; listed in `limitations.md` |
+| M9 | MEDIUM | `check_invariants` cannot fire on the real schema and is cited as evidence about interruptions | yes | docstring and `limitations.md` corrected; the evidence is the first commit result |
+| L1 | LOW | inferences from thin data (two lengths, different clips, 27 trials are 9 clips) | yes | wording hedged in `decisions.md` and `limitations.md` |
+| L2 | LOW (high impact) | trials ran to the 60 s cap after a trailing event or an unanswered follow-up | yes: 5 of 5 SC trials and DT1 ran 60.0 s | fixed in `trial.py`; two tests added; this would have inflated product durations and cost |
+| L3 | LOW | stale 20 ms docstring, vacuous prompt assertion, "Hello" stub, placeholder description | yes | all fixed |
+| L4 | LOW | the text sibling's guard is weaker than the voice one | yes | stated in `limitations.md`, `gemini-enterprise-link.md` and the module docstring |
+| L5 | LOW | `load_dotenv()` searches parent directories | yes | fixed: reads only the repository's `.env`; test added |
+| L6 | LOW | a crashed relay ends as a normal close; cancelling the handler leaves relays; any `--host` accepted | yes | all three fixed; tests added |
+| L7 | LOW | browser notice never hidden, late `onclose` resets the new session; temp directories left | yes | browser fixed (not testable without a browser); temp directories listed in `limitations.md` |
+
+Also accepted: `limitations.md` now says the browser page and the live dialog D1 have not been run.
+
+### Status against the stop rule
+
+No HIGH finding is open. Every MEDIUM finding is fixed or listed in `docs/limitations.md`. LOW
+findings are fixed except the temporary directories, which are listed.
+
+### What the reviewer could not check
+
+It did not run any tests, evaluation or node (instructed, because a metered run was in progress),
+did not read audio files or `.env`, and saw no results for D1, the product baseline or the stress
+runs. Those verifications are unreviewed.

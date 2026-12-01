@@ -40,7 +40,7 @@ flowchart LR
 * **Session context** (`src/gva/session.py`): one `SessionGuard`, the three tool functions bound
   to a database connection, and the voice agent.
 * **SessionGuard** (`src/gva/live/guard.py`): a small state machine. A work order is saved only if
-  its read-back was heard in full and the technician's turn ended after it. It counts
+  the server saw the model's read-back audio and turn end, and then a technician turn end after it. It counts
   interruptions so the commit can be cancelled if the technician speaks during its short grace
   wait.
 * **Tools** (`src/gva/domain/tools.py`): `search_knowledge`, `prepare_work_order` and

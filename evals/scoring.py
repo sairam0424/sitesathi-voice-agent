@@ -152,7 +152,11 @@ def score_trial(
 
 def check_invariants(db_path: str) -> list[str]:
     """Findings about the work-order tables: more than one open work order for one draft,
-    or a COMMITTED draft with no work order at all. An empty list means clean."""
+    or a COMMITTED draft with no work order at all. An empty list means clean.
+
+    On the real schema (UNIQUE draft_id) this guards against a schema regression; it is not
+    evidence about interruptions. That a barge-in wrote nothing is shown by the first commit
+    result being `cancelled`."""
     conn = sqlite3.connect(db_path)
     try:
         duplicates = conn.execute(

@@ -14,7 +14,7 @@ What I measured first (synthetic voices, one laptop, small samples, so direction
 - End of speech to first audio, no tool: median 1.16 s, 95th percentile 1.22 s (27 trials).
 - With a tool call: median 1.50 s (20 trials).
 - Interrupting the agent: it noticed in 10 of 10 trials, and the old answer stopped about 0.2 s later.
-- The surprise: in 60 tool-using trials, 26 failed, and every failure was a mis-heard asset tag ("AHU-3" heard as "AHU-13", "PMP-2" as "Mines-2"). The fault, the priority and the tool call were right every time.
+- The surprise: in 60 tool-using trials (20 distinct utterances), 26 failed, and every failure was a mis-heard asset tag ("AHU-3" heard as "AHU-13", "PMP-2" as "Mines-2"). In all but one of them the tool call, priority and fault summary were right.
 
 So the question is no longer "can it understand?". It is "how do you make a wrong tag impossible to save?". Next: a read-back the technician has to confirm, and a save that cancels if they speak over it.
 

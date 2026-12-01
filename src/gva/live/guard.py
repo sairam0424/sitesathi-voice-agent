@@ -1,5 +1,6 @@
-"""The read-back gate: no work order is saved until the technician heard the read-back
-and answered it.
+"""The read-back gate: no work order is saved until the server has seen the model's read-back
+audio end and then a technician turn end. It cannot know the browser finished playing the
+audio, and it does not understand what the technician said.
 
 The guard watches events from both directions (model audio and turn ends, the
 technician's speech starts and turn ends) and answers one question, "may this draft be
@@ -30,8 +31,8 @@ class Refusal:
 
 
 class _State(Enum):
-    AWAIT = "await"  # the read-back has not been heard in full
-    HEARD = "heard"  # heard in full; waiting for the technician's turn
+    AWAIT = "await"  # the read-back audio and its turn end have not been seen
+    HEARD = "heard"  # read-back audio and turn end seen; waiting for the technician's turn
     CONFIRMED = "confirmed"  # the technician has answered
 
 

@@ -3,12 +3,13 @@
 A voice co-pilot for facility and maintenance technicians, built for the Build with Google
 Gemini hackathon (problem statement 01). A technician speaks a fault in Hindi, Tamil or English
 (or a mix), hears a cited answer from a small knowledge base, and raises a work order that is
-saved only after the read-back was heard and a yes was said. It runs on the Gemini Live API
+saved only after the model's read-back has ended and the technician's next turn has ended (the
+guard cannot tell a yes from other sounds; see `docs/limitations.md`). It runs on the Gemini Live API
 (`gemini-3.8-live`) through Google's Agent Development Kit, with a local FastAPI server, a
 browser client and a synthetic SQLite work-order system.
 
-Everything here is synthetic data. Keys live only in a git-ignored `.env` file. Every figure the
-project quotes comes from a results file under `evals/results/` and is directional: small
+Everything here is synthetic data. Keys live only in a git-ignored `.env` file. Every evaluation
+figure the project quotes comes from a results file under `evals/results/` and is directional: small
 samples, one machine, one network. What is not claimed is in `docs/limitations.md`.
 
 ## Prerequisites

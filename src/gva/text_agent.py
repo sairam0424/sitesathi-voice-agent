@@ -1,5 +1,6 @@
 """A text version of the same agent: the same prompt (without the voice-only rules), the same
-three tools and the same read-back guard, over a text model instead of the live model."""
+three tools and the same guard object (fed text turns: any next message counts as the answer),
+over a text model instead of the live model."""
 
 import sqlite3
 from dataclasses import dataclass

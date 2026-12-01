@@ -8,7 +8,7 @@ Gemini Enterprise app.
 * `src/gva/mcp_server.py`: the same three tools as the voice agent, served over StreamableHTTP on
   `127.0.0.1:8766`.
 * `src/gva/text_agent.py`: a text version of the agent (`gemini-3.8-flash`) with the same prompt
-  minus its voice-only rules, the same three tools and the same read-back guard.
+  minus its voice-only rules, the same three tools and the same guard object, fed text turns (any next message counts as the answer, which is weaker than voice).
 
 Both run on the developer's machine against the synthetic database.
 
