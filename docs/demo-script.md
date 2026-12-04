@@ -17,6 +17,26 @@ Ground rules for anything said aloud:
   sound; rehearse it once with the headset before recording, and fall back to the fallback video if the
   microphone path misbehaves.
 
+## Lines to try first
+
+These are the project's own test lines. In the final run (replayed text-to-speech voices) they completed in
+most conditions, so they are the likeliest to work for you. That is why they are suggested, not because they
+represent typical performance (overall 46 of 130 attempts finished), and a live human voice may behave
+differently: rehearse before relying on any of them.
+
+| language | line to say | completed in the final run (all noise conditions) |
+| :--- | :--- | :--- |
+| English | "CH-2 is showing a low pressure alarm, raise a P2 work order" (U17) | 4 of 4 |
+| English | "PMP-2 has a grinding noise, priority P3, no wait, make it P2" (U19; includes a correction) | 3 of 4 |
+| English | "AHU-7 supply air temperature is 14 degrees above setpoint, log it as P1" (U18) | 3 of 4 |
+| Hinglish | "CH-2 का low pressure alarm आ रहा है, priority P2 में work order बना दो" (U01) | 3 of 4 |
+| Hinglish | "AHU-3 की fan belt से अजीब आवाज़ आ रही है, P3 में दर्ज करो" (U21) | 4 of 5 |
+
+Lines that never completed in the final run, so avoid them on camera: "PMP-2 में vibration आ रही है,
+reading 7.5 mm per second है, priority P2" (U03, 0 of 4), "CH-3 trip हो गया, P1" (U05, 0 of 4; it heard "AHU-3" and
+saved the wrong asset, see `docs/sample-trial.md`) and "PMP-2 की vibration high है, P3, नहीं, P2 कर दो" (U23, 0 of 5).
+A read-back that asks you to repeat is a normal outcome; say the tag again slowly rather than editing the take.
+
 ## What the problem statement asks the demo to show
 
 (a) a live exchange with natural turn-taking and at least one interruption; (b) at least one exchange in

@@ -20,9 +20,9 @@ marked where they occur) and is directional: small samples, one machine, one net
 
 | | |
 | :--- | :--- |
-| Gemini | Gemini Live API, `gemini-3.8-live` (native audio), through Google's Agent Development Kit 2.15.1 (`Runner.run_live`), on a free-tier Developer API key. A text agent (`gemini-3.8-flash`) and an MCP server exist but are only partly tested (table below). |
+| Gemini | Gemini Live API, `gemini-3.8-live` (native audio), through Google's Agent Development Kit 2.15.1 (`Runner.run_live`), on a free-tier Developer API key. A text agent (`gemini-3.8-flash`) and an MCP server exist; what was checked is in the table below. |
 | Action | Three tools (`search_knowledge`, `prepare_work_order`, `commit_work_order`) behind a session guard; the save is idempotent per draft (`UNIQUE(draft_id)`). |
-| Evidence (frozen code, replayed synthetic voices) | 46 of 130 attempts saved the expected order (35%; clean audio to 0 dB noise, 17 of 30 on clean audio); 3 of the 49 saved orders were for the wrong asset; 0 of 5 saved after a spoken no (among trials that reached a read-back); 5 of 5 first save attempts cancelled when the test interrupted 100 ms after the save call (2 of them were then saved by the test's second yes; 5 more trials never reached the save; interrupting 394 ms after the call did not stop the save in the 2 trials that reached it); cited answers: 9 of 9 English questions searched, 7 of 9 spoke an id; median time to first audio at the server 999 ms with no tool call (1,492 ms with a tool); $0.014 to $0.019 per successful call and $0.027 to $0.035 per success counting failed attempts (list-price estimates, not invoices). Details: `docs/submission/prototype.md` and `docs/limitations.md`. |
+| Evidence (frozen code, replayed synthetic voices) | 46 of 130 attempts saved the expected order (35%; clean audio to 0 dB noise, 17 of 30 on clean audio); 3 of the 49 saved orders were for the wrong asset; 0 of 5 saved after a spoken no (among trials that reached a read-back); 5 of 5 first save attempts cancelled when the test interrupted 100 ms after the save call (2 of them were then saved by the test's second yes; 5 more trials never reached the save; interrupting 394 ms after the call did not stop the save in the 2 trials that reached it); cited answers: 9 of 9 English questions searched, 7 of 9 spoke an id; median time to first audio at the server 999 ms with no tool call (1,492 ms with a tool); $0.014 to $0.019 per successful call and $0.027 to $0.035 per success counting failed attempts (list-price estimates, not invoices). Details: `docs/submission/prototype.md` and `docs/limitations.md`; two full trials, one that worked and one that saved the wrong asset, in `docs/sample-trial.md`. |
 | Deck | `docs/submission/SiteSathi-prototype-deck.pdf` |
 | Not done | No deployment on Google Cloud, no registration in the Gemini Enterprise app (level E0, local only). The browser page loads without errors in headless Chromium, but its audio path has not been run with sound. No open-source licence is granted (all rights reserved unless the authors add one); the code is made public for hackathon evaluation. |
 
@@ -44,8 +44,8 @@ marked where they occur) and is directional: small samples, one machine, one net
 | Interruption (server voice activity detection) | `evals/suites/spike_a.py`, `stress.py` | measured: noticed 10 of 10, old audio stopped about 0.2 s later |
 | Session resumption, context-window compression (25k to 8k tokens) | `runconfig.py` | configured; not shown to trigger in any run |
 | Tuned voice detection, push-to-talk | `evals/suites/spike_b.py` | measured, not adopted |
-| MCP server (same tool names) | `src/gva/mcp_server.py` | tested in process only, never over HTTP |
-| Text agent (`gemini-3.8-flash`) | `src/gva/text_agent.py` | structure checked offline; live test failed with 503 |
+| MCP server (same tool names) | `src/gva/mcp_server.py` | tested in process; started once over loopback HTTP and driven by an MCP client (`tools/mcp_http_probe.py`, `evals/results/mcp-http`); no MCP host connected |
+| Text agent (`gemini-3.8-flash`) | `src/gva/text_agent.py` | structure checked offline; the committed live test on 3.8-flash returns 503 (retried 2026-12-04); a saved probe on `gemini-3.6-flash` passed (`tools/text_agent_probe.py`, `evals/results/text-agent-probe`) |
 | Agent Platform, Agent Runtime, Cloud Run, Model Armor, Agent Gateway, Gemini Enterprise app | | not used (level E0) |
 
 ## Try it
@@ -106,7 +106,7 @@ uv run python -m gva.server --host 127.0.0.1 --port 8765 --db data/demo.db
 
 Open `http://127.0.0.1:8765/` and press Start. Work orders appear at
 `http://127.0.0.1:8765/admin`. A local MCP server with the same three tool names is meant to run with
-`uv run python -m gva.mcp_server --db data/demo.db` on port 8766 (it has never been started over HTTP). Its save takes an extra
+`uv run python -m gva.mcp_server --db data/demo.db` on port 8766 (it was started over loopback HTTP by `tools/mcp_http_probe.py`). Its save takes an extra
 `confirmation_text` argument and has no read-back gate, and it accepts any `--host`, so run it on
 loopback only.
 

@@ -12,13 +12,15 @@ Gemini Enterprise app.
 
 Both run on the developer's machine against the synthetic database. Their verification status:
 
-* The MCP server is tested **in process only** (`tests/gva/test_mcp_server.py`). It was never started
-  over HTTP on port 8766, and no MCP host was connected to it. Its commit tool takes an extra
+* The MCP server is tested in process (`tests/gva/test_mcp_server.py`) and was started once over loopback
+  HTTP by `tools/mcp_http_probe.py` (result in `evals/results/mcp-http`). No MCP host was connected to it.
+  Its commit tool takes an extra
   `confirmation_text` argument and has **no read-back guard**; it accepts any `--host`, so run it on
   loopback only. It is not the same safety surface as the voice agent's tools.
-* The text sibling completed a full exchange only on `gemini-3.6-flash` in a throwaway probe. The
-  committed live test on `gemini-3.8-flash` failed with 503 on every attempt, so that model was never
-  exercised successfully (`docs/decisions.md`, "Text sibling: what was verified").
+* The text sibling completed a full exchange on `gemini-3.6-flash` in a saved probe
+  (`evals/results/text-agent-probe`). The committed live test on `gemini-3.8-flash` failed with 503 on every
+  attempt, including a retry on 2026-12-04, so that model was never exercised successfully
+  (`docs/decisions.md`, "Text sibling: what was verified").
 
 ## What is not done
 

@@ -1,0 +1,64 @@
+{
+  "schema": 1,
+  "suite": "mcp_http_probe",
+  "transport": "streamable-http on 127.0.0.1 (loopback), throwaway database",
+  "checks": {
+    "lists_the_three_tools": true,
+    "search_returns_hits": true,
+    "prepare_returns_a_draft": true,
+    "blank_confirmation_refused": true,
+    "no_row_after_refusal": true,
+    "confirmed_commit_saves": true,
+    "one_row_after_commit": true
+  },
+  "passed": true,
+  "observed": {
+    "tools": [
+      "search_knowledge",
+      "prepare_work_order",
+      "commit_work_order"
+    ],
+    "search": {
+      "status": "ok",
+      "retryable": false,
+      "message": "3 documents found.",
+      "hits": [
+        {
+          "cite": "MAN-1.1",
+          "title": "Low pressure alarm: first checks",
+          "text": "A low pressure alarm means refrigerant or water pressure has fallen below the set limit. Do not reset the alarm and restart the unit until the cause is known. First, read the suction pressure gauge and compare it with the nameplate range. Second, look for oil stains or frost on joints, which point to a refrigerant leak. Third, check that the isolation valves are fully open and the strainer is clean, because a blocked strainer also lowers pressure on a chiller. If the low pressure alarm stays after these checks, tag the unit out of service and raise a priority P2 work order. Record the gauge reading in the work order."
+        },
+        {
+          "cite": "TKT-1001",
+          "title": "Ticket 1001: chiller suction pressure (closed)",
+          "text": "Closed ticket. Chiller CH-2 reported a pressure alarm during the evening shift. The technician found the suction pressure just under the lower limit and a clogged strainer on the chilled water line. After cleaning the strainer and reopening a half-closed isolation valve the pressure returned to normal and the alarm cleared. No refrigerant was added. Lesson noted: check the strainer and the valve positions before suspecting a refrigerant leak. Time to repair was about forty minutes. Priority was P2."
+        },
+        {
+          "cite": "TKT-1005",
+          "title": "Ticket 1005: chiller stopped on high pressure (closed)",
+          "text": "Closed ticket. Chiller CH-3 stopped on the high pressure cut-out on a hot afternoon. The condenser coil was covered with dust and the condenser fan ran at reduced speed. The technician cleaned the coil, checked the fan contactor and reset the chiller once. It ran normally for the rest of the shift. Priority was P1 because cooling was lost for the floor. Lesson noted: clean the condenser coil before the hot season and write down the stop code."
+        }
+      ]
+    },
+    "prepare": {
+      "status": "ok",
+      "retryable": false,
+      "message": "Draft ready.",
+      "draft_id": "D-e6e67d1e",
+      "readback": "CH-2: low pressure alarm, priority P2. Shall I save it?"
+    },
+    "commit_blank": {
+      "status": "refused",
+      "retryable": true,
+      "message": "confirmation_text is required"
+    },
+    "rows_after_refusal": 0,
+    "commit_confirmed": {
+      "status": "committed",
+      "retryable": false,
+      "message": "Saved as WO-1001.",
+      "wo_number": "WO-1001"
+    },
+    "rows_after_commit": 1
+  }
+}

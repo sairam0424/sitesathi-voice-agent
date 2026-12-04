@@ -40,3 +40,18 @@ Clean audio, my own bar: English passed in all 3 runs (5 of 6); Hinglish once (6
 A change I threw out: giving the agent the valid asset tags. Completions stayed within noise (16, 18, 20 of 40), but wrong orders went from 0 or 1 to 7.
 
 Synthetic data only.
+
+## Post 3
+
+Publish this one after the repository is public and the video is uploaded, and replace the two bracketed links.
+
+SiteSathi, my prototype for #BuildwithGemini with Google Cloud, YourStory and Hack2skill, is submitted.
+
+A maintenance technician with busy hands speaks a fault or a question. It answers from a small knowledge base and says the document id, or drafts a work order, reads it back, and saves only after the technician's reply and a 294 ms wait. Built on the Gemini Live API (gemini-3.8-live) and Google ADK, in the open, with the figures traceable to the results files in the repository.
+
+What I would want you to know before you watch: it runs on my laptop, not in the cloud; every test voice is synthetic; English met my own bar and Hinglish only sometimes; and 3 of the 49 work orders it saved in my final run were for the wrong asset.
+
+Demo video (about 2 minutes): [video link]
+Code, deck and every result: [repo link]
+
+Synthetic data only.

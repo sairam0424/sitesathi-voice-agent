@@ -304,3 +304,15 @@ Written after review pass 2, so the wording in the submission text matches it.
 * **Tuning noise.** The 16 to 20 of 40 change in the rejected iteration is inside run-to-run noise (the
   baseline prompt scored 18 of 40 on the same slice in the final run); the 7 wrong saves (4 of them the wrong asset) against 0 or 1
   is the signal, and it is why the clause stays out.
+
+## Text sibling and MCP server: later checks (2026-12-04)
+
+* The committed live test on `gemini-3.8-flash` was retried and failed again with 503 after 6 minutes 39 seconds.
+  `tools/text_agent_probe.py` ran the same two turns on `gemini-3.6-flash` without changing the code (it
+  overrides the module constant for that process): one CH-2 P2 work order was saved, result in
+  `evals/results/text-agent-probe`. One run, a probe, not a rate. `TEXT_MODEL` was not changed: an existing
+  test asserts `gemini-3.8-flash`, and editing it needs the owner's say.
+* `tools/mcp_http_probe.py` started the MCP server on a free loopback port against a throwaway database and
+  drove it with the MCP SDK's streamable-HTTP client: three tools listed, search returned hits, a blank
+  confirmation was refused with no row written, a confirmed save wrote one row. Result in
+  `evals/results/mcp-http`. No MCP host was connected.

@@ -105,10 +105,16 @@ elsewhere is directional: small samples, one machine, one network, synthetic dat
   the console is empty, and pressing Start shows "Could not start audio: Not supported" (headless Chromium
   has no microphone). The microphone capture, the energy gate and the playback queue have not been
   exercised with sound; the evaluation drives the same WebSocket with recorded audio instead.
-* **The text sibling's live test has not passed.** It fails with `503 UNAVAILABLE, high demand` on
-  `gemini-3.8-flash` (and on 3.7-flash); the same code path completed once on `gemini-3.6-flash` in a
-  throwaway probe that was not saved. The model it names was never exercised successfully.
-* **The MCP server was only tested in process,** never started over HTTP, and it accepts any `--host`.
+* **The text sibling's committed live test has not passed.** It fails with `503 UNAVAILABLE, high demand`
+  on `gemini-3.8-flash` (and on 3.7-flash); it was retried on 2026-12-04 and still failed after 6 minutes 39
+  seconds of retries. The model it names was never exercised successfully. The same two-turn exchange passed on
+  `gemini-3.6-flash` in a saved probe (`tools/text_agent_probe.py`, `evals/results/text-agent-probe`: one CH-2
+  P2 work order saved, one probe run). `TEXT_MODEL` stays `gemini-3.8-flash`; changing it would change an
+  existing test, which is the owner's call.
+* **The MCP server was started over loopback HTTP once** (`tools/mcp_http_probe.py`,
+  `evals/results/mcp-http`): it listed the three tools, search returned hits, a blank confirmation was refused
+  with no row written, and a confirmed save wrote one row, all in a throwaway database. No MCP host
+  (such as the Gemini Enterprise app) was ever connected to it, and it accepts any `--host`.
 * **Dialog D1 passed once** against the real model (one trial, an existence check, not a rate).
 
 ## Corrections to the submitted idea text
@@ -124,7 +130,7 @@ spike A is about $0.047 to $0.163 per minute under the `per_message` reading).
 
 ## Gemini Enterprise
 
-Level E0: the MCP server and the text agent exist locally (the MCP server tested in process only, the text agent's live test not passed). Nothing is registered in the Gemini
+Level E0: the MCP server (checked over loopback HTTP) and the text agent (live-tested on gemini-3.6-flash, not on its named model) exist locally. Nothing is registered in the Gemini
 Enterprise app and nothing is deployed. See `docs/gemini-enterprise-link.md`.
 
 <!-- generated:T13 -->
