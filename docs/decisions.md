@@ -48,7 +48,7 @@ results files), so unlike the spike A figures below they cannot be re-derived fr
 ## Decisions so far
 
 *   Problem statement: PS01, use case SiteSathi (user, 2026-12-01).
-*   Solo entry, team name "Not Humans", repository private, git identity sairam0424 (repo-local).
+*   Solo entry, team name "Not Humans", repository private at the time (the prototype form needs a public repository, so it is made public before submission), git identity sairam0424 (repo-local).
 *   Idea submitted by the user on 2026-12-01; the form closes Thu 3 Dec 2026 23:59 IST.
 
 ## T7 to T11b: build decisions (2026-12-01, autonomous session)
@@ -81,7 +81,10 @@ results files), so unlike the spike A figures below they cannot be re-derived fr
 *   **Browser client unverified in a browser.** The pure logic has 10 node tests. The gstack
     headless browser has no Chromium installed, and installing one is a global install, so the
     page load was not exercised. The owner's headset check (T11 Step 3) is the real test. A side
-    effect of trying: the browse tool added `.gstack/` to `.gitignore`.
+    effect of trying: the browse tool added `.gstack/` to `.gitignore`. *Superseded 2026-12-04:* a
+    Chromium build already in the Playwright cache was pointed at, and the page and `/admin` loaded without
+    console errors; Start showed "Could not start audio: Not supported" (headless Chromium has no
+    microphone). The microphone and playback path is still unrun.
 *   **Product driver.** Clips that do not exist (babble5 outside the holdout; the real recordings
     until they are made) are reported as skipped, never substituted. The resume key includes the
     follow-up, so a decline run never collides with the accuracy run.

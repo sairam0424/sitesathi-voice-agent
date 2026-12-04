@@ -1,20 +1,61 @@
-# Prototype form mapping
+# Prototype form: paste-ready fields
 
-The prototype submission form's fields have not been provided: the dashboard is behind a login and
-only the owner can read it. This file is the place to map them once pasted. Until then, nothing in
-the repository claims that the form is covered.
+The Prototype Development Phase form (Hack2skill dashboard, closes **Sun 6 Dec 2026, 11:59 PM IST**;
+internal target Sat 5 Dec) has the fields below. Each text field takes at most 1,024 characters
+(`docs/form-limits.yaml`, checked by `tests/test_prototype_form.py`). Text in the fences is what to paste.
+Anything in angle brackets is for the owner to fill in once the thing exists.
 
-Paste the form's field names and limits here; each row then names where its text comes from.
+**Challenge (dropdown):** Voice-Powered Enterprise Knowledge & Decision Agent (problem statement 01).
 
-| form field | source (section of `prototype.md` or another file) | status |
-| :--- | :--- | :--- |
-| (to be pasted by the owner) | | **open** |
+### Prototype Brief
 
-Known sources that will probably be needed:
+```
+SiteSathi is a voice co-pilot for maintenance technicians (problem statement 01). The technician speaks a fault or a question. It answers from a small knowledge base and says the document id, or drafts a work order and reads it back (the agent is told to spell the asset tag); it saves only after the read-back and the technician's reply, then a 294 ms wait; speaking inside the wait cancels the save. Built on the Gemini Live API (gemini-3.8-live, native audio) with Google ADK 2.15.1 run_live and three tools; an MCP server and a text agent exist but are only partly tested. Frozen code, replayed synthetic voices: 46 of 130 attempts saved the expected order; 3 of the 49 saved orders were wrong; 0 of 5 saved after a no; median 1.0 s to first audio at the server; $0.014 to $0.019 per successful call ($0.027 to $0.035 counting failures). English met our language bar; Hinglish only sometimes. Local only: nothing deployed or registered in Gemini Enterprise. All data synthetic.
+```
 
-* Problem and user: the first section of `docs/submission/prototype.md`.
-* What was built and how: `docs/architecture.md` and the second section of `prototype.md`.
-* Results: the measured-results section of `prototype.md`.
-* Limitations: `docs/limitations.md`.
-* Repository, demo video, deployment or URL: **the owner's**. There is no deployment (level E0),
-  so if the form requires a hosted URL that is an accepted loss, stated in `docs/limitations.md`.
+### Working prototype link
+
+```
+No hosted URL: SiteSathi runs locally in a few minutes (uv sync, put a free Gemini API key in .env, seed the demo database, start the server, open it with a headset). Steps: <repo URL>#try-it-in-about-three-minutes. A recorded walkthrough is in the demo video field.
+```
+
+### GitHub public repository link
+
+```
+<repo URL, for example https://github.com/OWNER/sitesathi-voice-agent>
+```
+
+### Demo video link
+
+```
+<YouTube or Drive link to the 1 to 2 minute demo video>
+```
+
+### Share your build journey
+
+```
+LinkedIn post 1 (what I am building and the first measurements): <post 1 URL>
+LinkedIn post 2 (final results, what failed and what is not claimed): <post 2 URL>
+```
+
+### Prototype deck (PDF upload, at most 5 MB)
+
+`docs/submission/SiteSathi-prototype-deck.pdf` (13 slides, about 0.2 MB). Source and per-slide specs are kept
+outside the repository. Re-export if any figure changes.
+
+## Where each claim comes from
+
+| text | source |
+| :--- | :--- |
+| accuracy, wrong saves, decline, barge-in, latency, cost | `docs/submission/prototype.md`, rendered from `evals/results/final*` |
+| cited answers (9 of 9 searched, 7 of 9 spoke an id) | `evals/results/cited-answers` |
+| what is not claimed | `docs/limitations.md` |
+| level reached (E0: local only) | `docs/gemini-enterprise-link.md` |
+
+## Open before submitting
+
+* Repository made public and its URL pasted above (see the checklist in the session notes: licence
+  decision, `.env.example`, `.denylist` scan).
+* Demo video recorded and its URL pasted above.
+* LinkedIn posts published; their URLs pasted above.
+* If a hosted demo is added, update the "Working prototype link" text and the brief's last sentence.

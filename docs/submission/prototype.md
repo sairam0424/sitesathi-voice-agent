@@ -22,8 +22,9 @@ work order that the agent is told to read back with the asset tag spelled out (a
 transcripts found it did in most read-backs, not all), and it is saved only after the
 read-back has ended and the technician's next turn has ended. A save is cancelled if the technician
 speaks during its short grace wait. It runs on one machine against a synthetic work-order database, on
-the Gemini Live API through Google's Agent Development Kit. The browser page has not been run in a
-browser; the evaluation replays recorded audio over the same WebSocket.
+the Gemini Live API through Google's Agent Development Kit. The browser page loads without errors in
+headless Chromium, but its microphone and playback path has not been run with sound; the evaluation replays
+recorded audio over the same WebSocket.
 
 ## Measured results
 
@@ -128,5 +129,5 @@ ADK 2.15.1 and gemini-3.8-live on the Gemini Developer API; the MCP server and t
 
 See `docs/limitations.md`. In short: synthetic data and mostly synthetic voices; Hindi and Tamil text
 not reviewed by a native reader; only English is claimed reliably; the read-back guard cannot understand
-speech; the agent answers background speech; the browser page and the text sibling's live test have not
-passed; no deployment.
+speech; the agent answers background speech; the browser page's audio path and the text sibling's live test
+have not been run successfully; no deployment.

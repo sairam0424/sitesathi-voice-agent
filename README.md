@@ -1,18 +1,66 @@
-# gva: SiteSathi voice agent
+# SiteSathi (gva): a voice co-pilot for maintenance technicians
 
-A voice co-pilot for facility and maintenance technicians, built for the Build with Google
-Gemini hackathon (problem statement 01). A technician speaks a fault in English, or in Hinglish
-with less reliability (English was the only language that met the project's own language check on every run;
-Hinglish met it once in three runs; Tanglish, Hindi and Tamil did not), asks
-questions and hears an answer from a small knowledge base with its document id, and raises a work order that is
-saved only after the model's read-back has ended and the technician's next turn has ended (the
-guard cannot tell a yes from other sounds; see `docs/limitations.md`). It runs on the Gemini Live API
-(`gemini-3.8-live`) through Google's Agent Development Kit, with a local FastAPI server, a
-browser client and a synthetic SQLite work-order system.
+Built for the Build with Google Gemini: Voice & Conversational AI Challenge, problem statement 01
+(Voice-Powered Enterprise Knowledge & Decision Agent). Team Not Humans.
 
-Everything here is synthetic data. Keys live only in a git-ignored `.env` file. Every figure in this README, the
-submission text and the drafts comes from a results file under `evals/results/` and is directional: small
-samples, one machine, one network. What is not claimed is in `docs/limitations.md`.
+A technician speaks a fault or a question. The agent answers from a small knowledge base and says the
+document id, or drafts a work order and reads asset, fault and priority back with the asset tag spelled out.
+The work order is saved only after the read-back has ended, the technician's next turn has ended and a
+294 ms grace wait has passed without speech (the guard cannot tell a yes from other sounds; see
+`docs/limitations.md`). In the tests English met the project's own language check (5 of 6 clean synthetic
+utterances) in every run; Hinglish met its check once in three runs; Tanglish, Hindi and Tamil did not.
+
+Everything here is synthetic data. Keys live only in a git-ignored `.env` file. Every figure in this README,
+the submission text and the drafts comes from a results file under `evals/results/` (the few exceptions are
+marked where they occur) and is directional: small samples, one machine, one network.
+
+## At a glance
+
+| | |
+| :--- | :--- |
+| Gemini | Gemini Live API, `gemini-3.8-live` (native audio), through Google's Agent Development Kit 2.15.1 (`Runner.run_live`), on a free-tier Developer API key. A text agent (`gemini-3.8-flash`) and an MCP server exist but are only partly tested (table below). |
+| Action | Three tools (`search_knowledge`, `prepare_work_order`, `commit_work_order`) behind a session guard; the save is idempotent per draft (`UNIQUE(draft_id)`). |
+| Evidence (frozen code, replayed synthetic voices) | 46 of 130 attempts saved the expected order (35%); 3 of the 49 saved orders were for the wrong asset; 0 of 5 saved after a spoken no (among trials that reached a read-back); 5 of 5 saves cancelled when the test interrupted 100 ms after the save call; median time to first audio at the server 999 ms (1,492 ms with a tool); $0.014 to $0.019 per successful call ($0.027 to $0.035 per success counting failed attempts). Details: `docs/submission/prototype.md`. |
+| Deck | `docs/submission/SiteSathi-prototype-deck.pdf` |
+| Not done | No deployment on Google Cloud, no registration in the Gemini Enterprise app (level E0, local only). The browser page loads without errors in headless Chromium, but its audio path has not been run with sound. No licence is granted: all rights reserved, the code is public for evaluation. |
+
+| Judging criterion | Where to look |
+| :--- | :--- |
+| Gemini Enterprise capability | `docs/architecture.md` (Live API, ADK, tools, MCP, text agent), `docs/gemini-enterprise-link.md` (what exists and what does not) |
+| Product quality and execution | the guard (`src/gva/live/guard.py`), the offline tests and mutation check (below), `evals/` (state-based scoring, frozen code), `docs/review/` (two review passes) |
+| Use case and business impact | `docs/submission/prototype.md` (accuracy, safety, latency, cost); human-cost assumptions are not supplied, so unit economics are not computed |
+| Innovation and presentation | success read from the database rather than from what the voice said; the rejected prompt change in `docs/decisions.md`; the deck |
+
+### Gemini capabilities used, and how far each was checked
+
+| Capability | Where | Status |
+| :--- | :--- | :--- |
+| Live API native audio in and out (`gemini-3.8-live`) | `src/gva/live/bridge.py`, `runconfig.py` | verified live: every evaluation trial |
+| ADK `Runner.run_live` with a live request queue | `src/gva/live/bridge.py` | verified live |
+| Tool calling (three tools, blocking) | `src/gva/domain/tools.py` | verified live: the dialog test and the product runs |
+| Input and output audio transcription | `runconfig.py` | verified: transcripts are in the results files |
+| Interruption (server voice activity detection) | `evals/suites/spike_a.py`, `stress.py` | measured: noticed 10 of 10, old audio stopped about 0.2 s later |
+| Session resumption, context-window compression (25k to 8k tokens) | `runconfig.py` | configured; not shown to trigger in any run |
+| Tuned voice detection, push-to-talk | `evals/suites/spike_b.py` | measured, not adopted |
+| MCP server (same tool names) | `src/gva/mcp_server.py` | tested in process only, never over HTTP |
+| Text agent (`gemini-3.8-flash`) | `src/gva/text_agent.py` | structure checked offline; live test failed with 503 |
+| Agent Platform, Agent Runtime, Cloud Run, Model Armor, Agent Gateway, Gemini Enterprise app | | not used (level E0) |
+
+## Try it in about three minutes
+
+```bash
+uv sync
+printf 'GEMINI_API_KEY=<your key>\n' > .env     # free-tier key from Google AI Studio
+uv run python -m gva.domain.seed --db data/demo.db --reset
+uv run python -m gva.server --host 127.0.0.1 --port 8765 --db data/demo.db
+```
+
+Open `http://127.0.0.1:8765/` and press Start (use a headset); work orders appear at `/admin`.
+
+Running `uv run pytest -q` on a fresh clone: six tests in `tests/evals/test_product_suite.py` need the
+generated audio (built on macOS with `say` and ffmpeg, see below), one test expects
+`git config core.hooksPath .githooks`, and one expects the `.env.example` created in Set-up. Without those
+steps those eight tests fail and the rest pass.
 
 ## Prerequisites
 
@@ -91,7 +139,7 @@ what the voice said.
 
 See `docs/limitations.md`. In short: synthetic data and mostly synthetic voices; Hindi and Tamil
 text not reviewed by a native reader; a read-back guard that does not understand speech; the agent
-answers background speech; the browser page has never been run in a browser and the text sibling's
+answers background speech; the browser page's audio path has never been run and the text sibling's
 live test has not passed (the model it names is overloaded); no deployment or registration beyond
 the developer's machine.
 

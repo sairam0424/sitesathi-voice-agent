@@ -4,8 +4,7 @@ SNR is defined on ffmpeg's `volumedetect` mean volume over the whole file: the
 noise gain is set so that speech mean volume minus noise mean volume equals the
 target. Without `--noise` the noise is generated pink noise.
 
-Started from the author's own earlier script (scratch-pad/build-with-gemini/tools/mix_snr.py),
-extended with argument validation and a `--noise` option.
+Started from the author's own earlier script, extended with argument validation and a `--noise` option.
 """
 
 import argparse

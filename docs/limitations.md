@@ -100,8 +100,11 @@ elsewhere is directional: small samples, one machine, one network, synthetic dat
 
 ## Not run yet
 
-* **The browser page has never been run in a browser.** Its pure logic has unit tests; the page,
-  the microphone path and the playback queue have not been exercised (no Chromium here).
+* **The browser page's audio path has never been run.** Its pure logic has unit tests, and on
+  2026-12-04 the page and `/admin` were loaded in headless Chromium against the local server: both render,
+  the console is empty, and pressing Start shows "Could not start audio: Not supported" (headless Chromium
+  has no microphone). The microphone capture, the energy gate and the playback queue have not been
+  exercised with sound; the evaluation drives the same WebSocket with recorded audio instead.
 * **The text sibling's live test has not passed.** It fails with `503 UNAVAILABLE, high demand` on
   `gemini-3.8-flash` (and on 3.7-flash); the same code path completed once on `gemini-3.6-flash` in a
   throwaway probe that was not saved. The model it names was never exercised successfully.

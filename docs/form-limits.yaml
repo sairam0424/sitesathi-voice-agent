@@ -6,3 +6,13 @@ sections:
   technology_stack: {max_chars: 1024}
   impact_of_your_solution: {max_chars: 1024}
 total_max_chars: null
+
+# Prototype Development Phase form (Hack2skill dashboard, pasted by the user on 2026-12-04):
+# every text field takes 1,024 characters; the deck is a PDF of at most 5 MB.
+prototype_form:
+  prototype_brief: {max_chars: 1024}
+  working_prototype_link: {max_chars: 1024}
+  github_public_repository_link: {max_chars: 1024}
+  demo_video_link: {max_chars: 1024}
+  share_your_build_journey: {max_chars: 1024}
+deck_pdf_max_bytes: 5242880

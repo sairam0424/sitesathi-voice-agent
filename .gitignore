@@ -9,3 +9,10 @@ htmlcov/
 .DS_Store
 *.egg-info/
 .gstack/
+.env.*
+!.env.example
+*.db
+*.sqlite
+*.pem
+*.key
+.claude/
