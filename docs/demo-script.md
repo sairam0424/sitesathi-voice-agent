@@ -13,9 +13,10 @@ Ground rules for anything said aloud:
   Tanglish, Hindi or Tamil as working.
 * The guard hears audio, not meaning: say "it saves only after the read-back and your reply, then a short wait",
   never "it knows you said yes".
-* The browser page loads cleanly in headless Chromium, but its microphone and playback path has never run with
-  sound; rehearse it once with the headset before recording, and fall back to the fallback video if the
-  microphone path misbehaves.
+* The browser page ran end to end in headless Chromium with a fake microphone playing recorded speech
+  (`evals/results/browser-smoke`), but never with a real microphone, headset or speakers; rehearse it once with
+  the headset before recording (acoustics, echo and the energy gate on live noise are untested), and fall back
+  to the fallback video if the microphone path misbehaves.
 
 ## Lines to try first
 
@@ -83,5 +84,5 @@ take of that kind of exchange; the results files hold transcripts, not audio. It
   model takes about a second to act on a yes), and the order will then be saved: that gap is described in
   `docs/limitations.md` and is not protected. To see a cancelled save the noise has to land inside the
   294 ms grace wait, which a manual clap rarely does. This is one of the checks the automated tests cannot
-  make (the others are the microphone, the energy gate and the playback path); report what you see rather than the outcome you expect.
+  make (the others are a real microphone, the energy gate on live noise and audible playback); report what you see rather than the outcome you expect.
 * Record a fallback video of the full demo.

@@ -100,11 +100,13 @@ elsewhere is directional: small samples, one machine, one network, synthetic dat
 
 ## Not run, or run only once
 
-* **The browser page's audio path has never been run.** Its pure logic has unit tests, and on
-  2026-12-04 the page and `/admin` were loaded in headless Chromium against the local server: both render,
-  the console is empty, and pressing Start shows "Could not start audio: Not supported" (headless Chromium
-  has no microphone). The microphone capture, the energy gate and the playback queue have not been
-  exercised with sound; the evaluation drives the same WebSocket with recorded audio instead.
+* **The browser page has not been run with a real microphone.** Its pure logic has unit tests. On 2026-12-04
+  `tools/browser_smoke.mjs` drove the page in headless Chromium with a fake microphone that played a recorded
+  fault report, a gap and a yes (one saved run, `evals/results/browser-smoke`; an earlier unsaved run did the
+  same): the page connected, sent about 690 microphone frames, received 36 audio frames, showed the
+  transcript, the read-back, the latency and cost panels, saved the order and listed `WO-1001` on `/admin`, with an
+  empty console. Not exercised: a real microphone, a headset, speakers, a human voice, echo cancellation,
+  the energy gate on live noise, and whether the playback is audible (the fake device has no speaker).
 * **The text sibling's committed live test has not passed.** It failed with `503 UNAVAILABLE, high demand`
   on `gemini-3.8-flash` (and on 3.7-flash); the retry of 2026-12-04 is saved in
   `evals/results/text-agent-live-503` (failed after 6 minutes 39 seconds of retries; the earlier attempts of

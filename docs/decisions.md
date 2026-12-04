@@ -316,3 +316,15 @@ Written after review pass 2, so the wording in the submission text matches it.
   drove it with the MCP SDK's streamable-HTTP client: three tools listed, search returned hits, a blank
   confirmation was refused with no row written, a confirmed save wrote one row. Result in
   `evals/results/mcp-http`. No MCP host was connected.
+
+## Browser page: an end-to-end run with a fake microphone (2026-12-04)
+
+`tools/browser_smoke.mjs` launched the Chromium build already in the Playwright cache with
+`--use-fake-device-for-media-stream` and `--use-file-for-fake-audio-capture`, so the page's own
+`getUserMedia`, audio worklet, energy gate, websocket and playback queue ran against the real server and the
+live model. The fake microphone played one WAV once: 1.5 s of silence, the English fault report U17, 12.5 s of
+silence, the "yes" clip, 14 s of silence. Two runs behaved the same; the second is saved in
+`evals/results/browser-smoke` (687 microphone frames sent, 36 audio frames received, status "commit: committed",
+`WO-1001` on `/admin`, no console or page errors). This replaces the earlier statement that the audio path was
+unrun. It is still not a rehearsal with a person: no real microphone, headset, speakers, human voice or live noise.
+

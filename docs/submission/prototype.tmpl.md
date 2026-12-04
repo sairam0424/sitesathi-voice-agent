@@ -22,9 +22,10 @@ work order that the agent is told to read back with the asset tag spelled out (a
 transcripts found it did in most read-backs, not all), and it is saved only after the
 read-back has ended and the technician's next turn has ended. A save is cancelled if the technician
 speaks during its short grace wait. It runs on one machine against a synthetic work-order database, on
-the Gemini Live API through Google's Agent Development Kit. The browser page loads without errors in
-headless Chromium, but its microphone and playback path has not been run with sound; the evaluation replays
-recorded audio over the same WebSocket.
+the Gemini Live API through Google's Agent Development Kit. The browser page ran end to end once in
+headless Chromium with a fake microphone playing recorded speech (it saved the order and listed it on `/admin`
+with an empty console), but it has not been run with a real microphone, headset or speakers; the evaluation
+replays recorded audio over the same WebSocket.
 
 ## Measured results
 
@@ -140,5 +141,5 @@ The MCP server has one saved run over loopback HTTP (no MCP host connected) and 
 
 See `docs/limitations.md`. In short: synthetic data and text-to-speech voices only; Hindi and Tamil text
 not reviewed by a native reader; only English is claimed reliably; the read-back guard cannot understand
-speech; the agent answers background speech; the browser page's audio path and the text sibling's live test
-have not been run successfully; no deployment.
+speech; the agent answers background speech; the browser page has not been run with a real microphone and the text
+sibling's live test on its named model has not passed; no deployment.

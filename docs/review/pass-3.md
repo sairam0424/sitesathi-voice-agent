@@ -62,3 +62,10 @@ counted" wording were corrected. Superseded phrases in `pass-2.md` carry a dated
 No HIGH finding is open. Every MEDIUM finding is fixed or listed above. A third round on the round-2 corrections was
 not run; the corrections are mechanical (rewording to match what the reviewers verified) and the claims checker, the
 form-limit test and the full test suite were run after them.
+
+## Later note (2026-12-04, evening)
+
+The browser page has since run end to end with a fake microphone (`evals/results/browser-smoke`), so statements
+above and in `docs/review/pass-2.md` that its audio path was unrun were true when written and are superseded
+for the fake-microphone case; a real microphone and headset are still untested.
+

@@ -1,0 +1,46 @@
+{
+  "schema": 1,
+  "suite": "browser_smoke",
+  "generated_utc": "2026-12-04T17:05:46.436Z",
+  "git_revision": "e35d2ffcecb64753f1c84e53fb826e7298ebf9eb",
+  "chromium_version": "159.0.8154.6",
+  "base_url": "http://127.0.0.1:8777",
+  "fake_microphone_wav": "/tmp/browser-smoke-speech.wav",
+  "seconds_watched": 27,
+  "console_errors": [],
+  "page_errors": [],
+  "websocket": {
+    "opened": true,
+    "frames_sent_binary": 687,
+    "frames_received_binary": 36,
+    "received_text_types": [
+      "ready",
+      "input_transcript",
+      "tool_call",
+      "tool_result",
+      "latency",
+      "output_transcript",
+      "usage",
+      "turn_complete"
+    ],
+    "saw_close": false
+  },
+  "final_status": "commit: committed",
+  "final_error": "",
+  "final_latency": "last 2011 ms (tool turn) | no tool: no turns yet | tool: p50 1694 ms, p95: n too small (n=1)",
+  "final_cost": "$0.0137 to $0.0182 so far (3601 in, 231 out this turn)",
+  "final_transcript": "You: CH2 is showing a low pressure alarm. Raise a P2 work order.\n\nAgent: C, H, dash, 2: low pressure alarm, priority P2. Shall I save it?\n\nYou: Yes, go ahead.\n\nAgent: Work order WO-1001 has been saved.",
+  "final_citations": "",
+  "admin_text": "Work orders\n\nSynthetic data only. Refreshes every second.\n\nwo_number\tasset_tag\tfault_summary_en\tpriority\tstatus\nWO-1001\tCH-2\tlow pressure alarm\tP2\tOPEN",
+  "work_order_listed": true,
+  "timeline_status_changes": [
+    {
+      "t": 1,
+      "status": "Connected (gemini-3.8-live)"
+    },
+    {
+      "t": 21,
+      "status": "commit: committed"
+    }
+  ]
+}
