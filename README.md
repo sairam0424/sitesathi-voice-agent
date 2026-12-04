@@ -62,9 +62,8 @@ microphone and playback path has not been run with sound by the authors (see `do
 demo video shows it.
 
 Running `uv run pytest -q` on a fresh clone: six tests in `tests/evals/test_product_suite.py` need the
-generated audio (built on macOS with `say` and ffmpeg, see below), one test expects
-`git config core.hooksPath .githooks`, and one expects the `.env.example` created in Set-up. Without those
-steps those eight tests fail and the rest pass.
+generated audio (built on macOS with `say` and ffmpeg, see below) and one test expects
+`git config core.hooksPath .githooks`. Without those steps those seven tests fail and the rest pass.
 
 ## Prerequisites
 
