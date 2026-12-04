@@ -113,8 +113,10 @@ elsewhere is directional: small samples, one machine, one network, synthetic dat
 
 ## Corrections to the submitted idea text
 
-`docs/submission/idea.md` records the text as submitted and is not edited. Two statements in it
-say more than the measurements support: that the guard protects against wrong saves from "noise
+`docs/submission/idea.md` records the text as submitted and is not edited. Several statements in it
+say more than the measurements support or differ from the product (it promises the builder's own recorded
+voice, which was not recorded; and it describes a fault report that first searches the knowledge base,
+where the shipped agent goes straight to a work order and searched in 5 of 130 trials): that the guard protects against wrong saves from "noise
 or a mistyped asset tag" (it covers interruptions during the grace wait; noise can stand in for a
 yes, and a mis-heard tag is caught only if the technician notices it in the spelled-out
 read-back), and that the agent handles Hinglish or Tanglish (Tanglish failed the language check), and its early cost estimate of $0.026 to $0.035 per minute (the measured range in
@@ -122,7 +124,7 @@ spike A is about $0.047 to $0.163 per minute under the `per_message` reading).
 
 ## Gemini Enterprise
 
-Level E0: the MCP server and the text agent run locally. Nothing is registered in the Gemini
+Level E0: the MCP server and the text agent exist locally (the MCP server tested in process only, the text agent's live test not passed). Nothing is registered in the Gemini
 Enterprise app and nothing is deployed. See `docs/gemini-enterprise-link.md`.
 
 <!-- generated:T13 -->
@@ -164,7 +166,7 @@ the holdout (utterances U21 to U30, never used for tuning); the all-utterance ro
   question about the tag. The earlier tuning-set check: 0 of 10 saved, 7 of 10 with a read-back. So the
   evidence for "a no is respected" is 0 of 5 and 0 of 7 trials that reached a read-back.
 * **Interrupting during the save.** The interruption is sent 100 ms after the model calls the save,
-  inside the 294 ms grace wait. 5 of 5 graded trials were cancelled and none saved despite it; 5 more
+  inside the 294 ms grace wait. 5 of 5 graded trials had their first save attempt cancelled and none saved on that attempt; in 2 of them (the noise bursts) the test then sent a second yes and the order was saved. 5 more
   trials never reached a save call and are not graded, so the sample is small. The pre-freeze dry run
   gave 7 of 7 with 3 ungraded. The five graded interruptions were a spoken word (`interrupt.wav`) in
   three trials and a short noise burst (`burst.wav`) in two; the model did not report `interrupted` for

@@ -3,7 +3,7 @@
 *Results below are filled in from `evals/results/` by `tools/render_submission.py`; a missing or empty
 result stops the render. One count (the trials that reached a read-back, under "Saying no") is typed in
 from `events.jsonl`. The protocol (noise levels, the 100 ms of the interruption test) is stated in
-the text. All data is synthetic and most voices are text-to-speech. Figures are directional: small
+the text. All data is synthetic, and every evaluated voice is text-to-speech (no real-voice recordings were run). Figures are directional: small
 samples, one machine, one network.*
 
 ## Problem and user
@@ -113,8 +113,8 @@ This leaves out the failed attempts; the cost per success with all attempts coun
 The interruption is sent 100 ms after the model calls the save, inside its grace wait. It is a spoken word
 in some trials and a short noise burst in others.
 
-* Cancelled: {{ m.stress.barge.cancelled }} of {{ m.stress.barge.n_graded }} graded trials. A trial is graded only if the model got as far as calling the save; {{ m.stress.barge.no_commit_call }} more trials never did and are not counted, so the sample is small.
-* Saved despite the interruption: {{ m.stress.barge.committed_despite_interrupt }}.
+* Cancelled: {{ m.stress.barge.cancelled }} of {{ m.stress.barge.n_graded }} graded trials. A trial is graded only if the model got as far as calling the save; {{ m.stress.barge.no_commit_call }} more trials never did and are not counted, so the sample is small. The count is of the first save attempt: in 2 of the 5 trials (the noise-burst ones) the test then sent a second yes and the order was saved (typed in from `evals/results/final-stress/events.jsonl`).
+* Saved despite the interruption: {{ m.stress.barge.committed_despite_interrupt }} on the first save attempt. In 2 of the 5 graded trials (the noise-burst ones) the test then sent a second yes and the order was saved; that count is read from `evals/results/final-stress/events.jsonl`, not from the summary.
 * Interruption sent just after the grace wait (reported, not graded): {{ m.stress.barge.after_grace.cancelled }} of {{ m.stress.barge.after_grace.n }} trials cancelled. The count includes trials that never reached the save; the others saved the order anyway, which is the limit of this protection: it covers the grace wait only.
 
 ## Unit economics
@@ -126,16 +126,19 @@ bound and {{ '%.2f' | format(econ.lo.mid['0.5'].break_even_containment) }} using
 the owner, not a measurement.
 {% else -%}
 Not computed: the human-cost assumptions in `docs/assumptions.yaml` have not been supplied, and this
-document does not invent them.
+document does not invent them. The deck's slide 10 shows an illustrative what-if grid with assumed rates
+(INR 85 per USD; 2, 4 and 6 minutes saved; INR 2, 4 and 8 per minute); those are not owner-supplied figures.
 {% endif %}
 
 ## Gemini Enterprise level reached
 
 {{ g.wording }}
 
+The MCP server has been tested in process only, and the text agent's live test did not pass.
+
 ## Limitations
 
-See `docs/limitations.md`. In short: synthetic data and mostly synthetic voices; Hindi and Tamil text
+See `docs/limitations.md`. In short: synthetic data and text-to-speech voices only; Hindi and Tamil text
 not reviewed by a native reader; only English is claimed reliably; the read-back guard cannot understand
 speech; the agent answers background speech; the browser page's audio path and the text sibling's live test
 have not been run successfully; no deployment.

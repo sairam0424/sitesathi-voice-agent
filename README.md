@@ -4,11 +4,13 @@ Built for the Build with Google Gemini: Voice & Conversational AI Challenge, pro
 (Voice-Powered Enterprise Knowledge & Decision Agent). Team Not Humans.
 
 A technician speaks a fault or a question. The agent answers from a small knowledge base and says the
-document id, or drafts a work order and reads asset, fault and priority back with the asset tag spelled out.
+document id, or drafts a work order and reads asset, fault and priority back (the agent is told to spell the
+asset tag; in a rough text check about 49 to 51 of 54 read-backs did).
 The work order is saved only after the read-back has ended, the technician's next turn has ended and a
 294 ms grace wait has passed without speech (the guard cannot tell a yes from other sounds; see
 `docs/limitations.md`). In the tests English met the project's own language check (5 of 6 clean synthetic
-utterances) in every run; Hinglish met its check once in three runs; Tanglish, Hindi and Tamil did not.
+utterances) in every run; Hinglish met its check once (6 of 8, in a pre-freeze run with a stub tool) and scored
+5 of 8 in the final run; Tanglish, Hindi and Tamil did not.
 
 Everything here is synthetic data. Keys live only in a git-ignored `.env` file. Every figure in this README,
 the submission text and the drafts comes from a results file under `evals/results/` (the few exceptions are
@@ -20,9 +22,9 @@ marked where they occur) and is directional: small samples, one machine, one net
 | :--- | :--- |
 | Gemini | Gemini Live API, `gemini-3.8-live` (native audio), through Google's Agent Development Kit 2.15.1 (`Runner.run_live`), on a free-tier Developer API key. A text agent (`gemini-3.8-flash`) and an MCP server exist but are only partly tested (table below). |
 | Action | Three tools (`search_knowledge`, `prepare_work_order`, `commit_work_order`) behind a session guard; the save is idempotent per draft (`UNIQUE(draft_id)`). |
-| Evidence (frozen code, replayed synthetic voices) | 46 of 130 attempts saved the expected order (35%); 3 of the 49 saved orders were for the wrong asset; 0 of 5 saved after a spoken no (among trials that reached a read-back); 5 of 5 saves cancelled when the test interrupted 100 ms after the save call; median time to first audio at the server 999 ms (1,492 ms with a tool); $0.014 to $0.019 per successful call ($0.027 to $0.035 per success counting failed attempts). Details: `docs/submission/prototype.md`. |
+| Evidence (frozen code, replayed synthetic voices) | 46 of 130 attempts saved the expected order (35%; clean audio to 0 dB noise, 17 of 30 on clean audio); 3 of the 49 saved orders were for the wrong asset; 0 of 5 saved after a spoken no (among trials that reached a read-back); 5 of 5 first save attempts cancelled when the test interrupted 100 ms after the save call (2 of them were then saved by the test's second yes; 5 more trials never reached the save; interrupting 394 ms after the call did not stop the save in the 2 trials that reached it); cited answers: 9 of 9 English questions searched, 7 of 9 spoke an id; median time to first audio at the server 999 ms with no tool call (1,492 ms with a tool); $0.014 to $0.019 per successful call and $0.027 to $0.035 per success counting failed attempts (list-price estimates, not invoices). Details: `docs/submission/prototype.md` and `docs/limitations.md`. |
 | Deck | `docs/submission/SiteSathi-prototype-deck.pdf` |
-| Not done | No deployment on Google Cloud, no registration in the Gemini Enterprise app (level E0, local only). The browser page loads without errors in headless Chromium, but its audio path has not been run with sound. No licence is granted: all rights reserved, the code is public for evaluation. |
+| Not done | No deployment on Google Cloud, no registration in the Gemini Enterprise app (level E0, local only). The browser page loads without errors in headless Chromium, but its audio path has not been run with sound. No open-source licence is granted (all rights reserved unless the authors add one); the code is made public for hackathon evaluation. |
 
 | Judging criterion | Where to look |
 | :--- | :--- |
@@ -46,7 +48,7 @@ marked where they occur) and is directional: small samples, one machine, one net
 | Text agent (`gemini-3.8-flash`) | `src/gva/text_agent.py` | structure checked offline; live test failed with 503 |
 | Agent Platform, Agent Runtime, Cloud Run, Model Armor, Agent Gateway, Gemini Enterprise app | | not used (level E0) |
 
-## Try it in about three minutes
+## Try it
 
 ```bash
 uv sync
@@ -55,7 +57,9 @@ uv run python -m gva.domain.seed --db data/demo.db --reset
 uv run python -m gva.server --host 127.0.0.1 --port 8765 --db data/demo.db
 ```
 
-Open `http://127.0.0.1:8765/` and press Start (use a headset); work orders appear at `/admin`.
+Open `http://127.0.0.1:8765/` and press Start (use a headset); work orders appear at `/admin`. The page's
+microphone and playback path has not been run with sound by the authors (see `docs/limitations.md`); the
+demo video shows it.
 
 Running `uv run pytest -q` on a fresh clone: six tests in `tests/evals/test_product_suite.py` need the
 generated audio (built on macOS with `say` and ffmpeg, see below), one test expects
@@ -102,8 +106,8 @@ uv run python -m gva.server --host 127.0.0.1 --port 8765 --db data/demo.db
 ```
 
 Open `http://127.0.0.1:8765/` and press Start. Work orders appear at
-`http://127.0.0.1:8765/admin`. A local MCP server with the same three tools runs with
-`uv run python -m gva.mcp_server --db data/demo.db` on port 8766. Its save takes an extra
+`http://127.0.0.1:8765/admin`. A local MCP server with the same three tool names is meant to run with
+`uv run python -m gva.mcp_server --db data/demo.db` on port 8766 (it has never been started over HTTP). Its save takes an extra
 `confirmation_text` argument and has no read-back gate, and it accepts any `--host`, so run it on
 loopback only.
 
@@ -137,8 +141,8 @@ what the voice said.
 
 ## Limitations
 
-See `docs/limitations.md`. In short: synthetic data and mostly synthetic voices; Hindi and Tamil
-text not reviewed by a native reader; a read-back guard that does not understand speech; the agent
+See `docs/limitations.md`. In short: synthetic data, and every evaluated voice is text-to-speech (no real-voice recordings were run); Hindi and Tamil
+text not reviewed by a native reader; a read-back guard that does not understand speech and does not catch speech between the yes and the save call; the agent
 answers background speech; the browser page's audio path has never been run and the text sibling's
 live test has not passed (the model it names is overloaded); no deployment or registration beyond
 the developer's machine.

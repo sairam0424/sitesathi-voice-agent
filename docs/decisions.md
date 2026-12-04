@@ -256,9 +256,10 @@ recover from them. How often a retry would succeed was not measured, and no figu
 
 Iteration 1 added the site's asset list to the prompt (the plan's rule: one clause aimed at the
 largest failure category, a wrong or missing asset tag). `k_total` rose to 20 (`evals/results/tune-1`),
-which meets the plan's keep rule. But work orders saved for the wrong asset rose from **0 of 40 to 7
-of 40**: the model snapped mis-heard tags onto valid ones (U05 "CH-3" saved as AHU-3, U10 "AHU-3" as
-CH-1, U13 "PMP-2" as CH-2), right about a third of the time and wrong about two thirds, and the
+which meets the plan's keep rule. But saved work orders that were not the expected one rose from **0
+of 40 to 7 of 40** (4 with the wrong asset, 2 with the wrong priority, 1 with a wrong fault text): the
+model snapped mis-heard tags onto valid ones (U05 "CH-3" saved as AHU-3, U10 "AHU-3" as CH-1, U13
+"PMP-2" as CH-2), right about a third of the time and wrong about two thirds, and the
 simulated technician always answers yes, so the harness cannot show whether a real one would catch
 the wrong spelled tag. A change that turns a safe "please repeat" into a wrong commit optimises a hit
 rate against the property this project exists to protect.
@@ -301,5 +302,5 @@ Written after review pass 2, so the wording in the submission text matches it.
   and 2 a noise burst, and 5 more never reached the save call and are not graded. After the window the
   order is saved anyway (0 of 4 cancelled, 2 saved).
 * **Tuning noise.** The 16 to 20 of 40 change in the rejected iteration is inside run-to-run noise (the
-  baseline prompt scored 18 of 40 on the same slice in the final run); the 7 wrong saves against 0 or 1
+  baseline prompt scored 18 of 40 on the same slice in the final run); the 7 wrong saves (4 of them the wrong asset) against 0 or 1
   is the signal, and it is why the clause stays out.

@@ -28,14 +28,14 @@ The video below covers all five. Keep the Latency and Cost panels in frame the w
 | time | what is on screen | what is said |
 | :--- | :--- | :--- |
 | 0:00 to 0:08 | The problem in one sentence; caption "synthetic data, runs locally" | "A technician finds a fault with busy hands. Today they stop and type." |
-| 0:08 to 0:35 | **Grounded question, English.** Ask the low-pressure question; the answer names a document id and the id appears under Cited documents. Caption: "9 of 9 questions searched, 7 of 9 spoke an id (English, one run each)". | Narrate only what is visible |
-| 0:35 to 1:05 | **Code-switched fault report.** Say the Hinglish line for CH-2 (for example "CH-2 ka low pressure alarm aa raha hai, priority P2 mein work order bana do"), ideally with a fan or low babble nearby. Read-back, yes, then cut to `/admin` showing the new work order. Caption: "Hinglish works some of the time (5 of 8 clean)". If the take fails, keep an honest take where it asks you to repeat. | "It read it back, I said yes, one work order." |
-| 1:05 to 1:20 | **Interruption.** Speak over an answer; playback stops. Caption: "interruption noticed 10 of 10, old audio stopped about 0.2 s later (measured at the server)". | |
-| 1:20 to 1:35 | Optional, only if it works in rehearsal: after the cited answer, say "raise a work order for that asset", so the grounded answer and the action are one session (two spoken turns). | |
-| 1:35 to 2:00 | A results card with the numbers as printed: 46 of 130 attempts saved the expected order; 3 of 49 saved orders were for the wrong asset; 0 of 5 saved after a no; 5 of 5 test interruptions cancelled (injected 100 ms after the save call; later is not caught); median first audio 999 ms (1,492 ms with a tool); $0.014 to $0.019 per successful call, $0.027 to $0.035 counting failed attempts. Then the level: local only, nothing deployed. | "Synthetic data, small samples. The limits file lists the rest." |
+| 0:08 to 0:35 | **Grounded question, English.** Ask the low-pressure question; the answer names a document id and that id is among the chips under Cited documents. Caption: "9 of 9 questions searched, 7 of 9 spoke an id (English, one run each)". | Narrate only what is visible |
+| 0:35 to 1:05 | **Code-switched fault report.** Say the Hinglish line for CH-2 (for example "CH-2 ka low pressure alarm aa raha hai, priority P2 mein work order bana do"), ideally with a steady fan nearby (not babble: the agent answers background speech). Read-back, yes, then cut to `/admin` showing the new work order. Caption: "Hinglish works some of the time (5 of 8 clean, fewer in noise)". If the take fails, keep an honest take where it asks you to repeat. | "It read it back, I said yes, one work order." |
+| 1:05 to 1:20 | **Interruption.** Speak over an answer; playback stops. Caption: "interruption noticed 10 of 10, old audio stopped about 0.2 s later (measured at the model connection)". | |
+| 1:20 to 1:35 | Optional, only if it works in rehearsal: after the cited answer, say something like "raise a P2 work order for AHU-7, supply air too warm" (an asset not already used in that session), so the answer and the action sit in one session. | |
+| 1:35 to 2:00 | A results card with the numbers as printed: 46 of 130 attempts saved the expected order; 3 of 49 saved orders were for the wrong asset; 0 of 5 saved after a no (among trials that reached a read-back); 5 of 5 first save attempts cancelled when the test interrupted 100 ms after the save call (5 more never reached the save, 2 of the 5 were then saved on a second yes, and at 394 ms the save went through); median first audio at the server 999 ms with no tool call, 1,492 ms with a tool; $0.014 to $0.019 per successful call, $0.027 to $0.035 counting failed attempts. Then the level: local only, nothing deployed. | "Synthetic data, small samples. The limits file lists the rest." |
 
 The noisy case: find a trial where the agent **asked the technician to repeat** at 5 dB and did not save a
-wrong order (the `said` field in `evals/results/final/events.jsonl` shows what was spoken), and record a live
+wrong order (the `metrics.said` field in `evals/results/final/events.jsonl` shows what was spoken), and record a live
 take of that kind of exchange; the results files hold transcripts, not audio. It is a hand-picked example: at
 5 dB 8 of 30 trials completed and one saved a wrong order. Do not present noise as a success.
 
@@ -47,7 +47,7 @@ take of that kind of exchange; the results files hold transcripts, not audio. It
 | 0:45 to 2:15 | Live happy path: a question with its document id, then a fault, the read-back, yes, work order on `/admin` (English, or Hinglish if it behaves in rehearsal) |
 | 2:15 to 2:45 | Interruption: speak over the agent, show playback stop |
 | 2:45 to 3:30 | A noisy example, hand-picked: the agent asks to repeat instead of saving (at 5 dB 8 of 30 trials completed and 1 saved a wrong order; say so) |
-| 3:30 to 4:30 | The action: read-back and the save guard. Say: "5 of 5 graded trials cancelled when the test interrupted 100 ms after the save call; 5 others never reached the save; interrupting a little later does not stop the save." A cancelled save is hard to show live. |
+| 3:30 to 4:30 | The action: read-back and the save guard. Say: "5 of 5 graded trials cancelled when the test interrupted 100 ms after the save call; 5 others never reached the save; in the 2 trials that reached the save, interrupting 394 ms later did not stop it." A cancelled save is hard to show live. |
 | 4:30 to 5:15 | Time to first audio, and cost of a successful call and cost counting failures, from `prototype.md` and `limitations.md` |
 | 5:15 to 6:00 | Architecture and the level reached (local only, nothing deployed) |
 | 6:00 to 6:45 | Unit economics: the measured model cost per saved order, and the assumed what-if grid on the deck, labelled as assumed |
@@ -59,7 +59,7 @@ take of that kind of exchange; the results files hold transcripts, not audio. It
   `uv run python -m gva.domain.seed --db data/demo.db --reset`, then
   `uv run python -m gva.server --host 127.0.0.1 --port 8765 --db data/demo.db`, then `http://127.0.0.1:8765/`.
 * Say a yes and clap straight after. The clap will most likely land *before* the save call starts (the
-  model takes about 1.5 s to act on a yes), and the order will then be saved: that gap is described in
+  model takes more than a second to act on a yes), and the order will then be saved: that gap is described in
   `docs/limitations.md` and is not protected. To see a cancelled save the noise has to land inside the
   294 ms grace wait, which a manual clap rarely does. This is the one check the automated tests cannot
   make; report what you see rather than the outcome you expect.

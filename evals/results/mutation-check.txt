@@ -1,0 +1,2 @@
+mutations=6 red=6 restored_green=6
+temporary copies (delete when done): /tmp/gva-mut-h83lcmd1 /tmp/gva-mut-tqtrr8wb /tmp/gva-mut-haurvmjt /tmp/gva-mut-yojwpvu0 /tmp/gva-mut-qgszlhlb /tmp/gva-mut-d3xj26hv /tmp/gva-mut-05cda0l7 /tmp/gva-mut-e8kgvvkx /tmp/gva-mut-kazvp4ei /tmp/gva-mut-oawvixhl /tmp/gva-mut-i5o1al6w /tmp/gva-mut-udtacq8p
