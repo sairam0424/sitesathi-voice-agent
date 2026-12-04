@@ -1,0 +1,25 @@
+{
+  "schema": 1,
+  "suite": "headset_rehearsal",
+  "date": "2026-12-05",
+  "run_by": "the owner, by hand, in Chrome, with a real microphone and a headset (as instructed: headset, quiet room)",
+  "script_followed": "Test 1 of the rehearsal: press Start, allow the microphone, say 'CH-2 is showing a low pressure alarm, raise a P2 work order', wait for the read-back, say yes, look at /admin",
+  "owner_report": "all steps ran in the correct flow and the order was saved at the end",
+  "database_after": {
+    "work_orders": [
+      {
+        "wo_id": 1,
+        "asset_tag": "CH-2",
+        "fault_summary_en": "low pressure",
+        "priority": "P2",
+        "status": "OPEN",
+        "session_id": "9075da1f27164b33918e120e"
+      }
+    ],
+    "drafts": 1
+  },
+  "server_log": "two websocket sessions were accepted on /run_live; no error or traceback lines; the second session prepared no draft (one draft in the database)",
+  "git_revision": "9bfde73529f5903c77974efd9a26095e0954602d",
+  "not_recorded": "latency figures, how the audio sounded, echo behaviour and the length of the pauses were not reported or measured; the owner's screenshot of /admin is not committed because it shows their browser bookmarks and extensions",
+  "not_tested": "speakers instead of a headset, noise, other voices, a live Hinglish exchange, a spoken question, an interruption, a spoken no"
+}

@@ -24,8 +24,9 @@ read-back has ended and the technician's next turn has ended. A save is cancelle
 speaks during its short grace wait. It runs on one machine against a synthetic work-order database, on
 the Gemini Live API through Google's Agent Development Kit. The browser page ran end to end in
 headless Chromium with a fake microphone playing recorded text-to-speech (one saved run: it saved the order and
-listed it on `/admin`, with no console or page errors), but it has not been run with a real microphone, headset or
-speakers; the evaluation replays recorded audio over the same WebSocket.
+listed it on `/admin`, with no console or page errors), and once by hand with the owner's real microphone and a
+headset (one English fault report, saved), but not with speakers, noise, other voices, live Hinglish or
+interruptions; the evaluation replays recorded audio over the same WebSocket.
 
 ## Measured results
 
@@ -133,5 +134,5 @@ The MCP server has one saved run over loopback HTTP (no MCP host connected) and 
 
 See `docs/limitations.md`. In short: synthetic data and text-to-speech voices only; Hindi and Tamil text
 not reviewed by a native reader; only English is claimed reliably; the read-back guard cannot understand
-speech; the agent answers background speech; the browser page has not been run with a real microphone and the text
+speech; the agent answers background speech; the browser page has had one hand-run rehearsal and one fake-microphone run and nothing more, and the text
 sibling's live test on its named model has not passed; no deployment.

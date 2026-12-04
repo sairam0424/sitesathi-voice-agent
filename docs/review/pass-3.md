@@ -69,3 +69,5 @@ The browser page has since run end to end with a fake microphone (`evals/results
 above and in `docs/review/pass-2.md` that its audio path was unrun were true when written and are superseded
 for the fake-microphone case; a real microphone and headset are still untested.
 
+On 2026-12-05 the owner also ran the page by hand with a real microphone and a headset (one English fault report,
+saved; `evals/results/rehearsal-2026-12-05`). Speakers, noise, other voices, Hinglish and interruptions are untested.

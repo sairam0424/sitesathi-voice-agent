@@ -335,3 +335,14 @@ runs with earlier versions of the script behaved the same and are not saved. The
 and the script exits 1 if one fails. This replaces the earlier statement that the audio path was unrun. It is
 still not a rehearsal with a person: no real microphone, headset, speakers, human voice or live noise, the
 permission prompt and the default autoplay policy were bypassed, and Playwright mutes audio output.
+
+## Browser page: the owner's headset rehearsal (2026-12-05)
+
+The owner ran test 1 of the rehearsal by hand in Chrome with a real microphone and a headset: Start, allow the
+microphone, an English fault report ("CH-2 is showing a low pressure alarm, raise a P2 work order"), the
+read-back, a yes, then `/admin`. The owner reported that all steps ran in the correct flow and the order was saved.
+The database agrees (`WO-1001`, CH-2, "low pressure", P2, OPEN, created in the browser's own session) and the server
+log has no error lines (two websocket sessions were accepted; the second prepared no draft). Saved as
+`evals/results/rehearsal-2026-12-05`. One run. Latency, audio quality, echo and pause lengths were not reported.
+Not yet done by hand: Hinglish, a spoken question, an interruption, a spoken no, speakers, noise, other voices.
+

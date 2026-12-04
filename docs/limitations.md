@@ -100,14 +100,19 @@ elsewhere is directional: small samples, one machine, one network, synthetic dat
 
 ## Not run, or run only once
 
-* **The browser page has not been run with a real microphone.** Its pure logic has unit tests. On 2026-12-04
+* **The browser page has had one hand-run rehearsal and one fake-microphone run, nothing more.** On 2026-12-05 the
+  owner ran it by hand in Chrome with a real microphone and a headset: one English fault report, the read-back
+  and a yes, saved as `WO-1001` (owner-reported flow; the database row and the server log agree;
+  `evals/results/rehearsal-2026-12-05`). Latency, audio quality, echo and pause lengths were not recorded. Not tested by hand:
+  speakers instead of a headset, noise, other voices, a live Hinglish exchange, a spoken question, an interruption,
+  a spoken no. Its pure logic has unit tests. On 2026-12-04
   `tools/browser_smoke.mjs` drove the page in headless Chromium with a fake microphone that played recorded
   text-to-speech (a fault report, a gap, a yes). One run is saved (`evals/results/browser-smoke`; two earlier
   runs with earlier versions of the script behaved the same and are not saved): the page connected, sent 683
   microphone frames and, from its energy gate, a turn-end signal after each utterance (a 320 ms gate delay),
   received 44 audio frames, started 44 playback buffers on audio contexts that were running, showed the
   transcript, the read-back and the latency and cost panels, saved the order and listed `WO-1001` on `/admin`,
-  with no console or page errors. Not exercised: a real microphone, a headset, speakers, a human voice, echo
+  with no console or page errors. Not exercised by that run: a real microphone, a headset, speakers, a human voice, echo
   cancellation, the energy gate on live noise, the browser's permission prompt and default autoplay policy (the run
   grants the microphone and disables the autoplay restriction), and whether playback is audible (a headless run
   with Playwright, which mutes audio output; the playback figures count scheduled buffers, not heard sound).
@@ -208,7 +213,7 @@ the holdout (utterances U21 to U30, never used for tuning); the all-utterance ro
   microphone, and the barge-in and decline rows do not exercise the gate.
   Noise is pink noise or a babble track mixed in software at stated ratios.
 * **Not run:** the real-voice set (no recordings; the `real` cut is recorded), push-to-talk (not
-  adopted), the browser page with a real microphone, and a retry-capable conversation. The holdout utterances U21 to U30 were
+  adopted), the browser page with speakers, noise, other voices or interruptions, and a retry-capable conversation. The holdout utterances U21 to U30 were
   also run in spike B and the stress dry run; they were not used to tune the prompt, but they fed the
   language verdict.
 <!-- /generated:T13 -->
