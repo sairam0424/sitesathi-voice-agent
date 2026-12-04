@@ -16,13 +16,13 @@ SiteSathi is a voice co-pilot for maintenance technicians. The technician speaks
 ### Working prototype link
 
 ```
-No hosted URL: SiteSathi runs locally (uv sync, put a free Gemini API key in .env, seed the demo database, start the server, open it with a headset). Steps: <repo URL>#try-it. The browser microphone path has not been run with sound by the authors; the demo video shows it.
+No hosted URL: SiteSathi runs locally (uv sync, put a free Gemini API key in .env, seed the demo database, start the server, open it with a headset). Steps: https://github.com/sairam0424/sitesathi-voice-agent#try-it. The browser microphone path has not been run with sound by the authors; the demo video shows it.
 ```
 
 ### GitHub public repository link
 
 ```
-<repo URL, for example https://github.com/OWNER/sitesathi-voice-agent>
+https://github.com/sairam0424/sitesathi-voice-agent
 ```
 
 ### Demo video link
@@ -54,8 +54,8 @@ outside the repository. Re-export if any figure changes.
 
 ## Open before submitting
 
-* Repository made public and its URL pasted above (see the checklist in the session notes: licence
-  decision, `.env.example`, `.denylist` scan).
+* Repository made public (it exists as a private repository at the URL above; flip it to public in
+  Settings, General, Danger Zone, after the branch and the `eval-freeze` tag are pushed).
 * Demo video recorded and its URL pasted above.
 * LinkedIn posts published; their URLs pasted above.
 * If a hosted demo is added, update the "Working prototype link" text and the brief's last sentence.
