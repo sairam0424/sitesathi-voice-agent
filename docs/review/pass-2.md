@@ -80,3 +80,6 @@ by them.
 Two statements in this record were superseded after it was written: the text sibling's `gemini-3.6-flash`
 probe is now saved (`evals/results/text-agent-probe`) and the MCP server now has one saved run over loopback
 HTTP (`evals/results/mcp-http`). The findings above are left as they were.
+
+The browser page also has one saved end-to-end run with a fake microphone (`evals/results/browser-smoke`); the
+findings above that call it unrun predate it. A real microphone and headset are still untested.

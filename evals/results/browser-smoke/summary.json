@@ -1,18 +1,52 @@
 {
   "schema": 1,
   "suite": "browser_smoke",
-  "generated_utc": "2026-12-04T17:05:46.436Z",
-  "git_revision": "e35d2ffcecb64753f1c84e53fb826e7298ebf9eb",
+  "generated_utc": "2026-12-04T17:20:41.479Z",
+  "git_revision": "31dba53f41fad0c581b048546b299698c1c47bc1",
   "chromium_version": "159.0.8154.6",
+  "playwright_core_version": "1.63.0",
+  "launch_args": [
+    "--use-fake-ui-for-media-stream",
+    "--use-fake-device-for-media-stream",
+    "--use-file-for-fake-audio-capture=<wav>%noloop",
+    "--autoplay-policy=no-user-gesture-required"
+  ],
+  "permissions_granted": [
+    "microphone"
+  ],
   "base_url": "http://127.0.0.1:8777",
-  "fake_microphone_wav": "/tmp/browser-smoke-speech.wav",
+  "fake_microphone_wav": {
+    "path": "/tmp/browser-smoke-speech.wav",
+    "sha256": "740844d74ec5da67424eeb5e9de41f3f1512338789864dc457b20715a7916fc5",
+    "seconds_approx": 33.9
+  },
   "seconds_watched": 27,
   "console_errors": [],
   "page_errors": [],
   "websocket": {
-    "opened": true,
-    "frames_sent_binary": 687,
-    "frames_received_binary": 36,
+    "created": true,
+    "frames_sent_binary": 683,
+    "frames_received_binary": 44,
+    "control_frames_sent": [
+      {
+        "type": "control",
+        "action": "user_speech_start"
+      },
+      {
+        "type": "control",
+        "action": "user_turn_end",
+        "speech_end_offset_ms": 320
+      },
+      {
+        "type": "control",
+        "action": "user_speech_start"
+      },
+      {
+        "type": "control",
+        "action": "user_turn_end",
+        "speech_end_offset_ms": 320
+      }
+    ],
     "received_text_types": [
       "ready",
       "input_transcript",
@@ -25,22 +59,51 @@
     ],
     "saw_close": false
   },
+  "playback": {
+    "contexts": [
+      {
+        "sample_rate": 24000,
+        "state": "running",
+        "current_time_s": 27.4
+      },
+      {
+        "sample_rate": 16000,
+        "state": "running",
+        "current_time_s": 27.38
+      }
+    ],
+    "buffer_sources_created": 44,
+    "buffer_sources_started": 44
+  },
   "final_status": "commit: committed",
   "final_error": "",
-  "final_latency": "last 2011 ms (tool turn) | no tool: no turns yet | tool: p50 1694 ms, p95: n too small (n=1)",
-  "final_cost": "$0.0137 to $0.0182 so far (3601 in, 231 out this turn)",
-  "final_transcript": "You: CH2 is showing a low pressure alarm. Raise a P2 work order.\n\nAgent: C, H, dash, 2: low pressure alarm, priority P2. Shall I save it?\n\nYou: Yes, go ahead.\n\nAgent: Work order WO-1001 has been saved.",
+  "final_latency": "last 2221 ms (tool turn) | no tool: no turns yet | tool: p50 1567 ms, p95: n too small (n=1)",
+  "final_cost": "$0.0066 to $0.0066 so far (3044 in, 323 out this turn)",
+  "final_transcript": "You: CH2 is showing a low pressure alarm. Raise a P2 work order.\n\nAgent: C, H, dash, 2, low pressure alarm, priority P-2. Shall I save it?\n\nYou: Yes, go ahead.\n\nAgent: Work order created successfully with the number W-O dash 1-0-0-1.",
   "final_citations": "",
   "admin_text": "Work orders\n\nSynthetic data only. Refreshes every second.\n\nwo_number\tasset_tag\tfault_summary_en\tpriority\tstatus\nWO-1001\tCH-2\tlow pressure alarm\tP2\tOPEN",
-  "work_order_listed": true,
+  "work_orders_listed": [
+    "WO-1001"
+  ],
   "timeline_status_changes": [
     {
       "t": 1,
       "status": "Connected (gemini-3.8-live)"
     },
     {
-      "t": 21,
+      "t": 22,
       "status": "commit: committed"
     }
-  ]
+  ],
+  "checks": {
+    "no_console_or_page_errors": true,
+    "server_sent_ready": true,
+    "microphone_frames_sent": true,
+    "page_sent_turn_end_signal": true,
+    "audio_frames_received": true,
+    "playback_sources_started": true,
+    "status_committed": true,
+    "exactly_one_work_order_listed": true
+  },
+  "passed": true
 }

@@ -84,7 +84,8 @@ results files), so unlike the spike A figures below they cannot be re-derived fr
     effect of trying: the browse tool added `.gstack/` to `.gitignore`. *Superseded 2026-12-04:* a
     Chromium build already in the Playwright cache was pointed at, and the page and `/admin` loaded without
     console errors; Start showed "Could not start audio: Not supported" (headless Chromium has no
-    microphone). The microphone and playback path is still unrun.
+    microphone). *Superseded later the same day:* with a fake microphone the audio path ran, see "Browser page:
+    an end-to-end run with a fake microphone" below; a real microphone and headset are still untested.
 *   **Product driver.** Clips that do not exist (babble5 outside the holdout; the real recordings
     until they are made) are reported as skipped, never substituted. The resume key includes the
     follow-up, so a decline run never collides with the accuracy run.
@@ -319,12 +320,18 @@ Written after review pass 2, so the wording in the submission text matches it.
 
 ## Browser page: an end-to-end run with a fake microphone (2026-12-04)
 
-`tools/browser_smoke.mjs` launched the Chromium build already in the Playwright cache with
-`--use-fake-device-for-media-stream` and `--use-file-for-fake-audio-capture`, so the page's own
-`getUserMedia`, audio worklet, energy gate, websocket and playback queue ran against the real server and the
-live model. The fake microphone played one WAV once: 1.5 s of silence, the English fault report U17, 12.5 s of
-silence, the "yes" clip, 14 s of silence. Two runs behaved the same; the second is saved in
-`evals/results/browser-smoke` (687 microphone frames sent, 36 audio frames received, status "commit: committed",
-`WO-1001` on `/admin`, no console or page errors). This replaces the earlier statement that the audio path was
-unrun. It is still not a rehearsal with a person: no real microphone, headset, speakers, human voice or live noise.
-
+`tools/browser_smoke.mjs` launched the Chromium build already in the Playwright cache (Chromium 159, Playwright
+core 1.63) with `--use-fake-ui-for-media-stream`, `--use-fake-device-for-media-stream`,
+`--use-file-for-fake-audio-capture=<wav>%noloop` and `--autoplay-policy=no-user-gesture-required`, with the
+microphone permission granted. The page's own `getUserMedia`, audio worklet and websocket ran against the real
+server and the live model. The fake microphone played one WAV once: 1.5 s of silence, the English fault report
+U17, 12.5 s of silence, the "yes" clip, 14 s of silence (text-to-speech, not a human voice). The script now
+records what it observes: the control frames the page sent, the audio contexts and the buffer sources the
+playback queue started. The saved run (`evals/results/browser-smoke`): 683 microphone frames sent; control
+frames `user_speech_start` and `user_turn_end` (320 ms offset) after each utterance, which is how the page's
+energy gate showed it ran; 44 audio frames received and 44 buffer sources started on audio contexts in the
+`running` state; status "commit: committed"; `WO-1001` on `/admin`; no console or page errors. Two earlier
+runs with earlier versions of the script behaved the same and are not saved. The checks are in `summary.json`
+and the script exits 1 if one fails. This replaces the earlier statement that the audio path was unrun. It is
+still not a rehearsal with a person: no real microphone, headset, speakers, human voice or live noise, the
+permission prompt and the default autoplay policy were bypassed, and Playwright mutes audio output.

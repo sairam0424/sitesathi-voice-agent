@@ -13,8 +13,8 @@ Ground rules for anything said aloud:
   Tanglish, Hindi or Tamil as working.
 * The guard hears audio, not meaning: say "it saves only after the read-back and your reply, then a short wait",
   never "it knows you said yes".
-* The browser page ran end to end in headless Chromium with a fake microphone playing recorded speech
-  (`evals/results/browser-smoke`), but never with a real microphone, headset or speakers; rehearse it once with
+* The browser page ran end to end in headless Chromium with a fake microphone playing recorded
+  text-to-speech (`evals/results/browser-smoke`), but never with a real microphone, headset or speakers; rehearse it once with
   the headset before recording (acoustics, echo and the energy gate on live noise are untested), and fall back
   to the fallback video if the microphone path misbehaves.
 

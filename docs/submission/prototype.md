@@ -22,10 +22,10 @@ work order that the agent is told to read back with the asset tag spelled out (a
 transcripts found it did in most read-backs, not all), and it is saved only after the
 read-back has ended and the technician's next turn has ended. A save is cancelled if the technician
 speaks during its short grace wait. It runs on one machine against a synthetic work-order database, on
-the Gemini Live API through Google's Agent Development Kit. The browser page ran end to end once in
-headless Chromium with a fake microphone playing recorded speech (it saved the order and listed it on `/admin`
-with an empty console), but it has not been run with a real microphone, headset or speakers; the evaluation
-replays recorded audio over the same WebSocket.
+the Gemini Live API through Google's Agent Development Kit. The browser page ran end to end in
+headless Chromium with a fake microphone playing recorded text-to-speech (one saved run: it saved the order and
+listed it on `/admin`, with no console or page errors), but it has not been run with a real microphone, headset or
+speakers; the evaluation replays recorded audio over the same WebSocket.
 
 ## Measured results
 

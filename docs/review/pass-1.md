@@ -127,3 +127,8 @@ findings are fixed except the temporary directories, which are listed.
 It did not run any tests, evaluation or node (instructed, because a metered run was in progress),
 did not read audio files or `.env`, and saw no results for D1, the product baseline or the stress
 runs. Those verifications are unreviewed.
+
+## Later note (2026-12-04)
+
+The statement above that the browser page had not been run is superseded for the fake-microphone case: see
+`evals/results/browser-smoke` and `docs/review/pass-3.md`. A real microphone and headset are still untested.
