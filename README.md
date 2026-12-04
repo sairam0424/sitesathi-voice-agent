@@ -29,7 +29,7 @@ marked where they occur) and is directional: small samples, one machine, one net
 | Judging criterion | Where to look |
 | :--- | :--- |
 | Gemini Enterprise capability | `docs/architecture.md` (Live API, ADK, tools, MCP, text agent), `docs/gemini-enterprise-link.md` (what exists and what does not) |
-| Product quality and execution | the guard (`src/gva/live/guard.py`), the offline tests and mutation check (below), `evals/` (state-based scoring, frozen code), `docs/review/` (two review passes) |
+| Product quality and execution | the guard (`src/gva/live/guard.py`), the offline tests and mutation check (below), `evals/` (state-based scoring, frozen code), `docs/review/` (three review passes) |
 | Use case and business impact | `docs/submission/prototype.md` (accuracy, safety, latency, cost); human-cost assumptions are not supplied, so unit economics are not computed |
 | Innovation and presentation | success read from the database rather than from what the voice said; the rejected prompt change in `docs/decisions.md`; the deck |
 
@@ -44,8 +44,8 @@ marked where they occur) and is directional: small samples, one machine, one net
 | Interruption (server voice activity detection) | `evals/suites/spike_a.py`, `stress.py` | measured: noticed 10 of 10, old audio stopped about 0.2 s later |
 | Session resumption, context-window compression (25k to 8k tokens) | `runconfig.py` | configured; not shown to trigger in any run |
 | Tuned voice detection, push-to-talk | `evals/suites/spike_b.py` | measured, not adopted |
-| MCP server (same tool names) | `src/gva/mcp_server.py` | tested in process; started once over loopback HTTP and driven by an MCP client (`tools/mcp_http_probe.py`, `evals/results/mcp-http`); no MCP host connected |
-| Text agent (`gemini-3.8-flash`) | `src/gva/text_agent.py` | structure checked offline; the committed live test on 3.8-flash returns 503 (retried 2026-12-04); a saved probe on `gemini-3.6-flash` passed (`tools/text_agent_probe.py`, `evals/results/text-agent-probe`) |
+| MCP server (same tool names) | `src/gva/mcp_server.py` | tested in process; one saved run over loopback HTTP, driven by an MCP client (`tools/mcp_http_probe.py`, `evals/results/mcp-http`; the offline test suite also starts it on loopback); no MCP host connected |
+| Text agent (`gemini-3.8-flash`) | `src/gva/text_agent.py` | structure checked offline; the committed live test on 3.8-flash returned 503 on every attempt, the last on 2026-12-04 (`evals/results/text-agent-live-503`); one saved probe run on `gemini-3.6-flash` passed (`tools/text_agent_probe.py`, `evals/results/text-agent-probe`) |
 | Agent Platform, Agent Runtime, Cloud Run, Model Armor, Agent Gateway, Gemini Enterprise app | | not used (level E0) |
 
 ## Try it
@@ -106,14 +106,14 @@ uv run python -m gva.server --host 127.0.0.1 --port 8765 --db data/demo.db
 
 Open `http://127.0.0.1:8765/` and press Start. Work orders appear at
 `http://127.0.0.1:8765/admin`. A local MCP server with the same three tool names is meant to run with
-`uv run python -m gva.mcp_server --db data/demo.db` on port 8766 (it was started over loopback HTTP by `tools/mcp_http_probe.py`). Its save takes an extra
+`uv run python -m gva.mcp_server --db data/demo.db` on port 8766 (one saved run over loopback HTTP: `tools/mcp_http_probe.py`). Its save takes an extra
 `confirmation_text` argument and has no read-back gate, and it accepts any `--host`, so run it on
 loopback only.
 
 ## Run the checks
 
 ```bash
-uv run pytest -q                                  # offline tests, no network
+uv run pytest -q                                  # offline tests, no external network (one starts a loopback MCP server)
 uv run ruff check .
 node --test --test-reporter=tap web/lib.test.mjs  # browser logic
 uv run python -m tools.check_claims               # wording the project does not use

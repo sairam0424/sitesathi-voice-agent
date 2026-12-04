@@ -19,8 +19,9 @@ Ground rules for anything said aloud:
 
 ## Lines to try first
 
-These are the project's own test lines. In the final run (replayed text-to-speech voices) they completed in
-most conditions, so they are the likeliest to work for you. That is why they are suggested, not because they
+These are the project's own test lines. In the final run (replayed text-to-speech voices, "yes" follow-up only) they
+completed in 3 or more of 4 conditions (U21 had a fifth, babble, trial), so they are the likeliest to work for
+you; they were chosen from this run's own outcomes and are not shown to be better than other lines. That is why they are suggested, not because they
 represent typical performance (overall 46 of 130 attempts finished), and a live human voice may behave
 differently: rehearse before relying on any of them.
 
@@ -33,8 +34,8 @@ differently: rehearse before relying on any of them.
 | Hinglish | "AHU-3 की fan belt से अजीब आवाज़ आ रही है, P3 में दर्ज करो" (U21) | 4 of 5 |
 
 Lines that never completed in the final run, so avoid them on camera: "PMP-2 में vibration आ रही है,
-reading 7.5 mm per second है, priority P2" (U03, 0 of 4), "CH-3 trip हो गया, P1" (U05, 0 of 4; it heard "AHU-3" and
-saved the wrong asset, see `docs/sample-trial.md`) and "PMP-2 की vibration high है, P3, नहीं, P2 कर दो" (U23, 0 of 5).
+reading 7.5 mm per second है, priority P2" (U03, 0 of 4), "CH-3 trip हो गया, P1" (U05, 0 of 4; in the clean trial the model chose AHU-3
+and saved the wrong asset, see `docs/sample-trial.md`; the other three trials saved nothing) and "PMP-2 की vibration high है, P3, नहीं, P2 कर दो" (U23, 0 of 5).
 A read-back that asks you to repeat is a normal outcome; say the tag again slowly rather than editing the take.
 
 ## What the problem statement asks the demo to show
@@ -52,7 +53,7 @@ The video below covers all five. Keep the Latency and Cost panels in frame the w
 | 0:35 to 1:05 | **Code-switched fault report.** Say the Hinglish line for CH-2 (for example "CH-2 ka low pressure alarm aa raha hai, priority P2 mein work order bana do"), ideally with a steady fan nearby (not babble: the agent answers background speech). Read-back, yes, then cut to `/admin` showing the new work order. Caption: "Hinglish works some of the time (5 of 8 clean, fewer in noise)". If the take fails, keep an honest take where it asks you to repeat. | "It read it back, I said yes, one work order." |
 | 1:05 to 1:20 | **Interruption.** Speak over an answer; playback stops. Caption: "interruption noticed 10 of 10, old audio stopped about 0.2 s later (measured at the model connection)". | |
 | 1:20 to 1:35 | Optional, only if it works in rehearsal: after the cited answer, say something like "raise a P2 work order for AHU-7, supply air too warm" (an asset not already used in that session), so the answer and the action sit in one session. | |
-| 1:35 to 2:00 | A results card with the numbers as printed: 46 of 130 attempts saved the expected order; 3 of 49 saved orders were for the wrong asset; 0 of 5 saved after a no (among trials that reached a read-back); 5 of 5 first save attempts cancelled when the test interrupted 100 ms after the save call (5 more never reached the save, 2 of the 5 were then saved on a second yes, and at 394 ms the save went through); median first audio at the server 999 ms with no tool call, 1,492 ms with a tool; $0.014 to $0.019 per successful call, $0.027 to $0.035 counting failed attempts. Then the level: local only, nothing deployed. | "Synthetic data, small samples. The limits file lists the rest." |
+| 1:35 to 2:00 | A results card with the numbers as printed: 46 of 130 attempts saved the expected order; 3 of 49 saved orders were for the wrong asset; 0 of 5 saved after a no (among trials that reached a read-back); 5 of 5 graded first save attempts cancelled when the test interrupted 100 ms after the save call (in 2 of those 5, the noise-burst ones, a second yes then saved the order); 5 more trials never reached the save; interrupting at 394 ms did not stop the save in the 2 trials that reached it; median first audio at the server 999 ms with no tool call (40 trials, mostly noisy) and 1,492 ms with a tool (98 trials); $0.014 to $0.019 per successful call (46 calls), $0.027 to $0.035 counting failed attempts (128 attempts with usage); both computed from usage at list prices, not an invoice. Then the level: local only, nothing deployed. | "Synthetic data, small samples. The limits file lists the rest." |
 
 The noisy case: find a trial where the agent **asked the technician to repeat** at 5 dB and did not save a
 wrong order (the `metrics.said` field in `evals/results/final/events.jsonl` shows what was spoken), and record a live
@@ -79,8 +80,8 @@ take of that kind of exchange; the results files hold transcripts, not audio. It
   `uv run python -m gva.domain.seed --db data/demo.db --reset`, then
   `uv run python -m gva.server --host 127.0.0.1 --port 8765 --db data/demo.db`, then `http://127.0.0.1:8765/`.
 * Say a yes and clap straight after. The clap will most likely land *before* the save call starts (the
-  model takes more than a second to act on a yes), and the order will then be saved: that gap is described in
+  model takes about a second to act on a yes), and the order will then be saved: that gap is described in
   `docs/limitations.md` and is not protected. To see a cancelled save the noise has to land inside the
-  294 ms grace wait, which a manual clap rarely does. This is the one check the automated tests cannot
-  make; report what you see rather than the outcome you expect.
+  294 ms grace wait, which a manual clap rarely does. This is one of the checks the automated tests cannot
+  make (the others are the microphone, the energy gate and the playback path); report what you see rather than the outcome you expect.
 * Record a fallback video of the full demo.

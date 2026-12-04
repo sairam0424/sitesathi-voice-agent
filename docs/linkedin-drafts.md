@@ -43,13 +43,13 @@ Synthetic data only.
 
 ## Post 3
 
-Publish this one after the repository is public and the video is uploaded, and replace the two bracketed links.
+Publish this one after the repository is public, the video is uploaded and the prototype form has been submitted, and replace the two bracketed links.
 
 SiteSathi, my prototype for #BuildwithGemini with Google Cloud, YourStory and Hack2skill, is submitted.
 
-A maintenance technician with busy hands speaks a fault or a question. It answers from a small knowledge base and says the document id, or drafts a work order, reads it back, and saves only after the technician's reply and a 294 ms wait. Built on the Gemini Live API (gemini-3.8-live) and Google ADK, in the open, with the figures traceable to the results files in the repository.
+A maintenance technician with busy hands speaks a fault or a question. It answers from a small knowledge base and, in 7 of my 9 test questions, says the document id (English, one run each), or drafts a work order, reads it back, and saves only after the technician's reply and a 294 ms wait. Built on the Gemini Live API (gemini-3.8-live) and Google ADK, in the open, with the figures traceable to the results files in the repository.
 
-What I would want you to know before you watch: it runs on my laptop, not in the cloud; every test voice is synthetic; English met my own bar and Hinglish only sometimes; and 3 of the 49 work orders it saved in my final run were for the wrong asset.
+What I would want you to know before you watch: the app runs on my laptop and calls the Gemini API, with nothing deployed to Google Cloud; every test voice is synthetic; English met my own bar and Hinglish only sometimes; and 3 of the 49 work orders it saved in my final run were for the wrong asset.
 
 Demo video (about 2 minutes): [video link]
 Code, deck and every result: [repo link]

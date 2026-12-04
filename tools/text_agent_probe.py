@@ -18,48 +18,57 @@ from pathlib import Path
 from gva import config, text_agent
 from gva.domain import seed, store
 from gva.live.bridge import UPSTREAM_ERRORS
+from tools import provenance
 
 FAULT_REPORT = "CH-2 has a low pressure alarm, priority P2. Please raise a work order."
 TURN_TIMEOUT_S = 120.0
 
 
-def evaluate(rows: list[dict]) -> bool:
-    """One saved work order, for CH-2 at P2: what the committed live test asserts."""
+def evaluate(rows: list[dict], first_reply: str | None) -> bool:
+    """What the committed live test asserts: a first reply, then one saved CH-2 P2 work order."""
     return (
-        len(rows) == 1
+        bool(first_reply)
+        and len(rows) == 1
         and rows[0]["asset_tag"] == "CH-2"
         and rows[0]["priority"] == "P2"
     )
 
 
 async def run_probe(model: str) -> dict:
+    original = text_agent.TEXT_MODEL
     text_agent.TEXT_MODEL = model
     result: dict = {
         "schema": 1,
         "suite": "text_agent_probe",
         "model": model,
+        "model_used": None,
         "first_reply": None,
         "second_reply": None,
         "rows": [],
         "error": None,
     }
-    with tempfile.TemporaryDirectory(prefix="text-probe-") as tmp:
-        db = str(Path(tmp) / "probe.db")
-        seed.build(db)
-        sibling = text_agent.build_text_agent(db)
-        try:
-            result["first_reply"] = await asyncio.wait_for(
-                text_agent.run_text_turn(sibling, FAULT_REPORT), TURN_TIMEOUT_S
-            )
-            result["second_reply"] = await asyncio.wait_for(
-                text_agent.run_text_turn(sibling, "yes"), TURN_TIMEOUT_S
-            )
-            result["rows"] = store.snapshot(sibling.conn)["work_orders"]
-        except UPSTREAM_ERRORS as exc:  # recorded, not hidden: the probe says what happened
-            result["error"] = f"{type(exc).__name__}: {str(exc)[:300]}"
-        finally:
-            sibling.conn.close()
-    result["passed"] = result["error"] is None and evaluate(result["rows"])
+    try:
+        with tempfile.TemporaryDirectory(prefix="text-probe-") as tmp:
+            db = str(Path(tmp) / "probe.db")
+            seed.build(db)
+            sibling = text_agent.build_text_agent(db)
+            result["model_used"] = sibling.agent.model
+            try:
+                result["first_reply"] = await asyncio.wait_for(
+                    text_agent.run_text_turn(sibling, FAULT_REPORT), TURN_TIMEOUT_S
+                )
+                result["second_reply"] = await asyncio.wait_for(
+                    text_agent.run_text_turn(sibling, "yes"), TURN_TIMEOUT_S
+                )
+                result["rows"] = store.snapshot(sibling.conn)["work_orders"]
+            except UPSTREAM_ERRORS as exc:  # recorded, not hidden: the probe says what happened
+                result["error"] = f"{type(exc).__name__}: {str(exc)[:300]}"
+            finally:
+                sibling.conn.close()
+    finally:
+        text_agent.TEXT_MODEL = original
+    result["passed"] = result["error"] is None and evaluate(result["rows"], result["first_reply"])
+    result.update(provenance.stamp("google-adk", "google-genai"))
     return result
 
 

@@ -4,12 +4,14 @@ Both are rows of `evals/results/final/events.jsonl` (frozen code, replayed synth
 The first is a trial that worked; the second is one of the 3 trials in which a wrong work order was saved.
 Times are milliseconds from the start of the trial's audio, read from each row's `metrics.trace`; "end of
 speech" is derived as first audio minus the recorded `eos_to_first_audio_ms`. The simulated technician's
-second turn is the harness answering the read-back, not a person.
+second turn is the harness answering the read-back, not a person. The "input transcript" is the Live API's own
+transcription of the audio (it also contains the harness's follow-up answer); it is not proof of what the model
+understood.
 
 ## 1. English, clean audio: the expected work order is saved (U17)
 
 The technician says: *"CH-2 is showing a low pressure alarm, raise a P2 work order."*
-What the model heard: "CH2 is showing a low pressure alarm. Raise a P2 work order. Yes, go ahead."
+Input transcript: "CH2 is showing a low pressure alarm. Raise a P2 work order. Yes, go ahead."
 
 | t (ms) | event |
 | ---: | :--- |
@@ -28,13 +30,15 @@ success because that row matches what the utterance asked for.
 ## 2. Hinglish, clean audio: a wrong asset is saved (U05)
 
 The technician says: *"CH-3 trip हो गया, P1"* (CH-3 has tripped, P1).
-What the model heard: "-3 ट्रिप हो गया। ठीक है।" The "CH" was lost.
+Input transcript: "-3 ट्रिप हो गया। ठीक है।" It has no "CH" and no "P1". The model nevertheless asked about AHU-3 at P1. In the two
+noisier U05 trials with the same transcript ("-3 ट्रिप हो गया।") it asked about CH-3 instead, so the choice of
+AHU-3 is the model's guess, not something the transcript shows.
 
 | t (ms) | event |
 | ---: | :--- |
 | 3,389 | the model calls `prepare_work_order` with `asset_tag` **AHU-3**, "AHU-3 tripped", P1; the store accepts it because AHU-3 is a real asset |
 | 3,849 | the model asks: *"Is it A, H, U, dash, 3: AHU-3 tripped, priority P1. Shall I save it?"* |
-| 11,707 | the model's turn ends; the harness answers "yes" (in Hindi, "ठीक है") |
+| 11,707 | the model's turn ends; the harness answers yes (the Hindi clip says "हाँ, ठीक है") |
 | 13,945 | the model calls `commit_work_order` |
 | 14,245 | the result is back; the order is saved |
 

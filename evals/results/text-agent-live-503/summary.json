@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "suite": "text_agent_live_test_retry",
+  "test": "tests/live_api/test_text_agent.py::test_text_agent_two_turn_exchange_leaves_a_work_order",
+  "model": "gemini-3.8-flash",
+  "outcome": "failed",
+  "error": "google.genai.errors.ServerError: 503 UNAVAILABLE. {'error': {'code': 503, 'message': 'This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.', 'status': 'UNAVAILABLE'}}",
+  "duration_s": 399.66,
+  "duration": "0:06:39",
+  "run_date": "2026-12-04",
+  "source": "the pytest output of that run (uv run pytest -m live tests/live_api/test_text_agent.py), captured by the author; not a re-runnable probe",
+  "earlier_attempts": "four failed attempts on 2026-12-02 and one each on gemini-3.7-flash, reported in docs/decisions.md and not saved"
+}

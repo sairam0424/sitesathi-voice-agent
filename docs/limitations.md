@@ -98,21 +98,23 @@ elsewhere is directional: small samples, one machine, one network, synthetic dat
 * **Temporary directories.** `spawn_server` leaves a `gva-server-*` directory in `/tmp` per
   trial; they are small and can be cleared by hand.
 
-## Not run yet
+## Not run, or run only once
 
 * **The browser page's audio path has never been run.** Its pure logic has unit tests, and on
   2026-12-04 the page and `/admin` were loaded in headless Chromium against the local server: both render,
   the console is empty, and pressing Start shows "Could not start audio: Not supported" (headless Chromium
   has no microphone). The microphone capture, the energy gate and the playback queue have not been
   exercised with sound; the evaluation drives the same WebSocket with recorded audio instead.
-* **The text sibling's committed live test has not passed.** It fails with `503 UNAVAILABLE, high demand`
-  on `gemini-3.8-flash` (and on 3.7-flash); it was retried on 2026-12-04 and still failed after 6 minutes 39
-  seconds of retries. The model it names was never exercised successfully. The same two-turn exchange passed on
-  `gemini-3.6-flash` in a saved probe (`tools/text_agent_probe.py`, `evals/results/text-agent-probe`: one CH-2
-  P2 work order saved, one probe run). `TEXT_MODEL` stays `gemini-3.8-flash`; changing it would change an
+* **The text sibling's committed live test has not passed.** It failed with `503 UNAVAILABLE, high demand`
+  on `gemini-3.8-flash` (and on 3.7-flash); the retry of 2026-12-04 is saved in
+  `evals/results/text-agent-live-503` (failed after 6 minutes 39 seconds of retries; the earlier attempts of
+  2026-12-02 are reported in `docs/decisions.md` and not saved). The model it names was never exercised
+  successfully. The same two-turn exchange passed on `gemini-3.6-flash` in one saved probe run
+  (`tools/text_agent_probe.py`, `evals/results/text-agent-probe`: one CH-2 P2 work order saved; an earlier
+  unsaved probe on 2026-12-02 also completed). `TEXT_MODEL` stays `gemini-3.8-flash`; changing it would change an
   existing test, which is the owner's call.
-* **The MCP server was started over loopback HTTP once** (`tools/mcp_http_probe.py`,
-  `evals/results/mcp-http`): it listed the three tools, search returned hits, a blank confirmation was refused
+* **The MCP server has one saved run over loopback HTTP** (`tools/mcp_http_probe.py`,
+  `evals/results/mcp-http`; the offline test suite also starts it on loopback): it listed the three tools, search returned hits, a blank confirmation was refused
   with no row written, and a confirmed save wrote one row, all in a throwaway database. No MCP host
   (such as the Gemini Enterprise app) was ever connected to it, and it accepts any `--host`.
 * **Dialog D1 passed once** against the real model (one trial, an existence check, not a rate).

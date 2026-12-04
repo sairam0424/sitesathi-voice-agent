@@ -20,8 +20,11 @@ from pathlib import Path
 from mcp import ClientSession
 from mcp.client.streamable_http import streamablehttp_client
 
+from tools import provenance
+
 EXPECTED_TOOLS = ("commit_work_order", "prepare_work_order", "search_knowledge")
 STARTUP_SECONDS = 20.0
+OBSERVE_TIMEOUT_S = 60.0
 
 
 def free_port() -> int:
@@ -159,7 +162,7 @@ async def run_probe() -> dict:
         server = await asyncio.to_thread(_start_server, port, db_path)
         try:
             await _wait_until_listening(port, server)
-            observed = await observe(port, db_path)
+            observed = await asyncio.wait_for(observe(port, db_path), OBSERVE_TIMEOUT_S)
         finally:
             await asyncio.to_thread(_stop_server, server)
     checks = evaluate(observed)
@@ -170,6 +173,8 @@ async def run_probe() -> dict:
         "checks": checks,
         "passed": all(checks.values()),
         "observed": observed,
+        "url": f"http://127.0.0.1:{port}/mcp",
+        **provenance.stamp("mcp"),
     }
 
 

@@ -2,12 +2,13 @@
   "schema": 1,
   "suite": "text_agent_probe",
   "model": "gemini-3.6-flash",
-  "first_reply": "I have prepared a draft work order for asset **CH-2** with the fault summary **\"Low pressure alarm\"** and priority **P2**. \n\nWould you like me to confirm and save this work order?",
-  "second_reply": "The work order has been created and saved as **WO-1001**.",
+  "model_used": "gemini-3.6-flash",
+  "first_reply": "I have prepared a draft work order for asset **CH-2** with the fault summary **\"Low pressure alarm\"** and priority **P2**.\n\nShall I save this work order?",
+  "second_reply": "The work order has been saved as **WO-1001**.",
   "rows": [
     {
       "wo_id": 1,
-      "draft_id": "D-0948729e",
+      "draft_id": "D-2136f3ae",
       "session_id": "text",
       "asset_tag": "CH-2",
       "fault_summary_en": "Low pressure alarm",
@@ -16,5 +17,11 @@
     }
   ],
   "error": null,
-  "passed": true
+  "passed": true,
+  "generated_utc": "2026-12-04T15:01:47Z",
+  "git_revision": "b0e4c88bf939cb0ce552873b1525bbe818774217",
+  "versions": {
+    "google-adk": "2.15.1",
+    "google-genai": "2.34.0"
+  }
 }

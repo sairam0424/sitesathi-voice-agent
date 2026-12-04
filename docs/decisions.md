@@ -280,7 +280,7 @@ high demand` on every attempt (four, spread over about four hours), and so did `
 draft was prepared and read back, "yes" saved `WO-1001` for CH-2 at P2, one row in the database. So the
 code, the prompt, the three tools and the guard work together over text; **`gemini-3.8-flash` itself was
 never exercised successfully**, and the live test is unverified. `TEXT_MODEL` stays `gemini-3.8-flash` by
-the plan's rule (the highest listed flash model); switching it to `gemini-3.6-flash` is a one-line change
+the plan's rule (the highest listed flash model); switching it to `gemini-3.6-flash` is a one-line change plus the model name pinned in `tests/gva/test_mcp_server.py` line 129
 that the owner can make if the overload persists.
 
 ## Final evaluation: what the numbers do and do not show (2026-12-02)
@@ -310,7 +310,7 @@ Written after review pass 2, so the wording in the submission text matches it.
 * The committed live test on `gemini-3.8-flash` was retried and failed again with 503 after 6 minutes 39 seconds.
   `tools/text_agent_probe.py` ran the same two turns on `gemini-3.6-flash` without changing the code (it
   overrides the module constant for that process): one CH-2 P2 work order was saved, result in
-  `evals/results/text-agent-probe`. One run, a probe, not a rate. `TEXT_MODEL` was not changed: an existing
+  `evals/results/text-agent-probe`. One saved run (an unsaved probe on 2026-12-02 also completed), a probe, not a rate. `TEXT_MODEL` was not changed: an existing
   test asserts `gemini-3.8-flash`, and editing it needs the owner's say.
 * `tools/mcp_http_probe.py` started the MCP server on a free loopback port against a throwaway database and
   drove it with the MCP SDK's streamable-HTTP client: three tools listed, search returned hits, a blank

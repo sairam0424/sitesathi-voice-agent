@@ -44,7 +44,7 @@
       "status": "ok",
       "retryable": false,
       "message": "Draft ready.",
-      "draft_id": "D-e6e67d1e",
+      "draft_id": "D-8289a7a2",
       "readback": "CH-2: low pressure alarm, priority P2. Shall I save it?"
     },
     "commit_blank": {
@@ -60,5 +60,11 @@
       "wo_number": "WO-1001"
     },
     "rows_after_commit": 1
+  },
+  "url": "http://127.0.0.1:49523/mcp",
+  "generated_utc": "2026-12-04T15:01:36Z",
+  "git_revision": "b0e4c88bf939cb0ce552873b1525bbe818774217",
+  "versions": {
+    "mcp": "1.30.0"
   }
 }

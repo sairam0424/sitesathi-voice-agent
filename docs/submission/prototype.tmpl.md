@@ -134,7 +134,7 @@ document does not invent them. The deck's slide 10 shows an illustrative what-if
 
 {{ g.wording }}
 
-The MCP server was checked over loopback HTTP and the text agent passed a live probe on gemini-3.6-flash; the text agent's committed live test on its named model (gemini-3.8-flash) still returns 503.
+The MCP server has one saved run over loopback HTTP (no MCP host connected) and the text agent passed one live probe run on gemini-3.6-flash; the text agent's committed live test on its named model (gemini-3.8-flash) returned 503 on every attempt, the last on 2026-12-04.
 
 ## Limitations
 

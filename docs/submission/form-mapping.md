@@ -10,13 +10,13 @@ Anything in angle brackets is for the owner to fill in once the thing exists.
 ### Prototype Brief
 
 ```
-SiteSathi is a voice co-pilot for maintenance technicians: speak a fault or a question. It answers from a small knowledge base and says the document id, or drafts a work order and reads it back (the agent is told to spell the tag); it saves only after the read-back and the technician's reply, then a 294 ms wait; speech inside the wait cancels the save. Built on the Gemini Live API (gemini-3.8-live, native audio) with Google ADK 2.15.1 run_live and three tools; an MCP server (checked over loopback HTTP) and a text agent (live-tested on gemini-3.6-flash) exist. Frozen code, replayed synthetic voices: 46 of 130 attempts (clean to 0 dB noise) saved the expected order; 3 of the 49 saved orders were wrong; 0 of 5 saved after a no; median first audio 1.0 s with no tool call, 1.5 s with one; $0.014 to $0.019 per successful call, $0.027 to $0.035 counting failures. English met our language bar; Hinglish only sometimes. Local only: nothing deployed or registered in Gemini Enterprise. All data synthetic.
+SiteSathi: a voice co-pilot for maintenance technicians. Speak a fault or a question; it answers from a small knowledge base and says the document id (7 of 9 tests), or drafts a work order and reads it back (the agent is told to spell the tag). It saves only after the read-back and your reply, then a 294 ms wait; speech inside the wait cancels the save. On the Gemini Live API (gemini-3.8-live, native audio) with ADK 2.15.1 run_live and three tools; an MCP server (one loopback HTTP run) and a text agent (one probe run on 3.6-flash; 3.8-flash gives 503) exist. Frozen code, replayed synthetic voices: 46 of 130 attempts (clean to noisy audio) saved the expected order; 3 of the 49 saved orders were wrong; 0 of 5 saved after a no; median first audio 1.0 s with no tool call, 1.5 s with one; est. cost $0.014 to $0.019 per successful call, $0.027 to $0.035 counting failures. English met our language bar; Hinglish only sometimes. Local only: nothing deployed or registered in Gemini Enterprise. All data synthetic.
 ```
 
 ### Working prototype link
 
 ```
-No hosted URL: SiteSathi runs locally (uv sync, put a free Gemini API key in .env, seed the demo database, start the server, open it with a headset). Steps: https://github.com/sairam0424/sitesathi-voice-agent#try-it. The browser microphone path has not been run with sound by the authors; the demo video shows it.
+No hosted URL: SiteSathi runs locally (uv sync, put a free Gemini API key in .env, seed the demo database, start the server, open it with a headset). Steps: https://github.com/sairam0424/sitesathi-voice-agent#try-it. The browser microphone path has not been run with sound by the authors as of 2026-12-04; the evaluation replays recorded audio over the same WebSocket.
 ```
 
 ### GitHub public repository link
@@ -50,6 +50,7 @@ outside the repository. Re-export if any figure changes.
 | accuracy, wrong saves, decline, barge-in, latency, cost of a successful call | `docs/submission/prototype.md`, rendered from `evals/results/final*`; the cost counting failed attempts is in `docs/limitations.md` |
 | cited answers (9 of 9 searched, 7 of 9 spoke an id) | `evals/results/cited-answers` |
 | what is not claimed | `docs/limitations.md` |
+| MCP server over HTTP; text agent probe on 3.6-flash and the 503 on 3.8-flash | `evals/results/mcp-http`, `evals/results/text-agent-probe`, `evals/results/text-agent-live-503` |
 | level reached (E0: local only) | `docs/gemini-enterprise-link.md` |
 
 ## Open before submitting

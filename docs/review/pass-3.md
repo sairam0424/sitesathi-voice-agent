@@ -35,6 +35,17 @@ read-back and its cancel signal came from the test harness; the README said the 
 text-to-speech"; the deck's what-if grid on slide 10 is assumed and now says so in the README, prototype text and
 deck.
 
+## Round 3 (3 agents, on the new probes, sample trials, script and deck)
+
+30 findings, no HIGH, 8 MEDIUM. Applied: the brief and deck now say "one run" for the MCP server and the text
+agent and name the 503 on `gemini-3.8-flash`; the failing live-test retry is saved
+(`evals/results/text-agent-live-503`); the text probe records the model read from the agent and restores the
+module constant; both probes carry a UTC time, git revision and package versions; the sample-trial document calls
+the Live API's transcript an input transcript rather than what the model heard, and notes that in two noisier
+trials with the same transcript the model chose CH-3; the demo script's results card and lines-to-try table give
+their denominators; post 3 qualifies the document-id claim; the deck's review-pass count and the "every attempt
+counted" wording were corrected. Superseded phrases in `pass-2.md` carry a dated note.
+
 ## Left as is, on purpose
 
 * The cover tagline ("Designed to say please repeat. Not to guess a work order.") states intent; slide 8 gives the

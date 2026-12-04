@@ -74,3 +74,9 @@ No HIGH finding is open. Every MEDIUM finding is fixed in the text. Two MEDIUM-a
 sibling's live test. The rewritten text was not given to a third reviewer; the checks below are mine and
 mechanical (the claims checker and the tests), so a wording slip that I introduced would not be caught
 by them.
+
+## Later note (2026-12-04)
+
+Two statements in this record were superseded after it was written: the text sibling's `gemini-3.6-flash`
+probe is now saved (`evals/results/text-agent-probe`) and the MCP server now has one saved run over loopback
+HTTP (`evals/results/mcp-http`). The findings above are left as they were.
