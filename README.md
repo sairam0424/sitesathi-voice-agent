@@ -24,7 +24,7 @@ marked where they occur) and is directional: small samples, one machine, one net
 | Action | Three tools (`search_knowledge`, `prepare_work_order`, `commit_work_order`) behind a session guard; the save is idempotent per draft (`UNIQUE(draft_id)`). |
 | Evidence (frozen code, replayed synthetic voices) | 46 of 130 attempts saved the expected order (35%; clean audio to 0 dB noise, 17 of 30 on clean audio); 3 of the 49 saved orders were for the wrong asset; 0 of 5 saved after a spoken no (among trials that reached a read-back); 5 of 5 first save attempts cancelled when the test interrupted 100 ms after the save call (2 of them were then saved by the test's second yes; 5 more trials never reached the save; interrupting 394 ms after the call did not stop the save in the 2 trials that reached it); cited answers: 9 of 9 English questions searched, 7 of 9 spoke an id; median time to first audio at the server 999 ms with no tool call (1,492 ms with a tool); $0.014 to $0.019 per successful call and $0.027 to $0.035 per success counting failed attempts (list-price estimates, not invoices). Details: `docs/submission/prototype.md` and `docs/limitations.md`; two full trials, one that worked and one that saved the wrong asset, in `docs/sample-trial.md`. |
 | Deck | `docs/submission/SiteSathi-prototype-deck.pdf` |
-| Not done | No deployment on Google Cloud, no registration in the Gemini Enterprise app (level E0, local only). The browser page ran end to end in headless Chromium with a fake microphone playing recorded text-to-speech (one saved run), and once by hand with the owner's real microphone and a headset in Chrome (one English fault report, saved); noise, speakers, other voices, live Hinglish, questions and interruptions are untested. No open-source licence is granted (all rights reserved unless the authors add one); the code is made public for hackathon evaluation. |
+| Not done | No deployment on Google Cloud, no registration in the Gemini Enterprise app (level E0, local only). The browser page ran end to end in headless Chromium with a fake microphone playing recorded text-to-speech (one saved run), and once by hand with the owner's real microphone and a headset in Chrome (five short tests: an English fault report saved, a spoken question answered with a cited document, a Hinglish fault report saved with an English reply, "No, wait" saved nothing, "Stop" cut the voice off right away); speakers, noise, other voices and a spoken no to a read-back are untested. No open-source licence is granted (all rights reserved unless the authors add one); the code is made public for hackathon evaluation. |
 
 | Judging criterion | Where to look |
 | :--- | :--- |
@@ -44,7 +44,7 @@ marked where they occur) and is directional: small samples, one machine, one net
 | Interruption (server voice activity detection) | `evals/suites/spike_a.py`, `stress.py` | measured: noticed 10 of 10, old audio stopped about 0.2 s later |
 | Session resumption, context-window compression (25k to 8k tokens) | `runconfig.py` | configured; not shown to trigger in any run |
 | Tuned voice detection, push-to-talk | `evals/suites/spike_b.py` | measured, not adopted |
-| Browser page (microphone capture, energy gate, playback, live panels) | `web/` | one saved end-to-end run in headless Chromium with a fake microphone playing recorded text-to-speech: connected, 683 microphone frames sent, the page's energy gate sent its turn-end signal, 44 audio frames received and 44 playback buffers started, transcript and read-back shown, saved, `WO-1001` on `/admin`, no console or page errors (`tools/browser_smoke.mjs`, `evals/results/browser-smoke`; earlier runs with earlier versions of the script behaved the same); plus one hand-run rehearsal on 2026-12-05 with a real microphone and headset in Chrome, an English fault report to a saved order (owner-reported flow, the database row and the server log agree: `evals/results/rehearsal-2026-12-05`); not run with speakers, noise, other voices, live Hinglish, a spoken question or an interruption |
+| Browser page (microphone capture, energy gate, playback, live panels) | `web/` | one saved end-to-end run in headless Chromium with a fake microphone playing recorded text-to-speech: connected, 683 microphone frames sent, the page's energy gate sent its turn-end signal, 44 audio frames received and 44 playback buffers started, transcript and read-back shown, saved, `WO-1001` on `/admin`, no console or page errors (`tools/browser_smoke.mjs`, `evals/results/browser-smoke`; earlier runs with earlier versions of the script behaved the same); plus one short hand-run rehearsal on 2026-12-05 with a real microphone and headset in Chrome (five tests: an English fault report to a saved order, a spoken question answered with `MAN-1.1`, a Hinglish fault report saved but answered in English, "No, wait" saved nothing, and "Stop" during a long answer cut the voice off right away, owner-reported and not timed; the two saved rows and the server log agree: `evals/results/rehearsal-2026-12-05`); not run with speakers, noise, other voices or a spoken no to a read-back |
 | MCP server (same tool names) | `src/gva/mcp_server.py` | tested in process; one saved run over loopback HTTP, driven by an MCP client (`tools/mcp_http_probe.py`, `evals/results/mcp-http`; the offline test suite also starts it on loopback); no MCP host connected |
 | Text agent (`gemini-3.8-flash`) | `src/gva/text_agent.py` | structure checked offline; the committed live test on 3.8-flash returned 503 on every attempt, the last on 2026-12-04 (`evals/results/text-agent-live-503`); one saved probe run on `gemini-3.6-flash` passed (`tools/text_agent_probe.py`, `evals/results/text-agent-probe`) |
 | Agent Platform, Agent Runtime, Cloud Run, Model Armor, Agent Gateway, Gemini Enterprise app | | not used (level E0) |
@@ -60,9 +60,10 @@ uv run python -m gva.server --host 127.0.0.1 --port 8765 --db data/demo.db
 
 Open `http://127.0.0.1:8765/` and press Start (use a headset); work orders appear at `/admin`. The page ran end
 to end in headless Chromium with a fake microphone playing text-to-speech (one saved run,
-`evals/results/browser-smoke`), and once by hand with a real microphone and a headset (one English fault report,
-`evals/results/rehearsal-2026-12-05`); speakers, noise, other voices, live Hinglish, questions and interruptions are
-untested (see `docs/limitations.md`).
+`evals/results/browser-smoke`), and once by hand with a real microphone and a headset (five short tests: an English
+fault report, a spoken question, a Hinglish fault report, "No, wait" and "Stop";
+`evals/results/rehearsal-2026-12-05`); speakers, noise, other voices and a spoken no to a read-back are untested
+(see `docs/limitations.md`).
 
 Running `uv run pytest -q` on a fresh clone: six tests in `tests/evals/test_product_suite.py` need the
 generated audio (built on macOS with `say` and ffmpeg, see below) and one test expects
@@ -155,7 +156,7 @@ what the voice said.
 
 See `docs/limitations.md`. In short: synthetic data, and every evaluated voice is text-to-speech (no real-voice recordings were run); Hindi and Tamil
 text not reviewed by a native reader; a read-back guard that does not understand speech and does not catch speech between the yes and the save call; the agent
-answers background speech; the browser page has had one hand-run rehearsal with a real microphone and headset (an English fault report) and one fake-microphone run, and nothing more (no speakers, noise, other voices, live Hinglish or interruptions) and the text sibling's
+answers background speech; the browser page has had one short hand-run rehearsal with a real microphone and headset (five tests, English and Hinglish) and one fake-microphone run, and nothing more (no speakers, noise, other voices or a spoken no to a read-back; the agent answers Hinglish in English) and the text sibling's
 live test has not passed (the model it names is overloaded); no deployment or registration beyond
 the developer's machine.
 

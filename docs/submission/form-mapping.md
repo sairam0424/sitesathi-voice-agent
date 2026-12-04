@@ -16,7 +16,7 @@ SiteSathi: a voice co-pilot for maintenance technicians. Speak a fault or a ques
 ### Working prototype link
 
 ```
-No hosted URL: SiteSathi runs locally (uv sync, put a free Gemini API key in .env, seed the demo database, start the server, open it with a headset). Steps: https://github.com/sairam0424/sitesathi-voice-agent#try-it. The page ran end to end in headless Chromium with a fake microphone playing text-to-speech (one saved run, evals/results/browser-smoke); it was also run once by hand with a real microphone and headset on 2026-12-05 (an English fault report, saved); speakers, noise and other voices are untested.
+No hosted URL: SiteSathi runs locally (uv sync, put a free Gemini API key in .env, seed the demo database, start the server, open it with a headset). Steps: https://github.com/sairam0424/sitesathi-voice-agent#try-it. The page ran end to end in headless Chromium with a fake microphone playing text-to-speech (one saved run, evals/results/browser-smoke); it was also run by hand with a real microphone and headset on 2026-12-05 (five short tests: English and Hinglish fault reports saved, a spoken question, an interruption); speakers, noise and other voices are untested.
 ```
 
 ### GitHub public repository link

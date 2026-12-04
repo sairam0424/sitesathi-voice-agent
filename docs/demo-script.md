@@ -14,9 +14,12 @@ Ground rules for anything said aloud:
 * The guard hears audio, not meaning: say "it saves only after the read-back and your reply, then a short wait",
   never "it knows you said yes".
 * The browser page ran end to end in headless Chromium with a fake microphone (`evals/results/browser-smoke`)
-  and once by hand with a real microphone and headset: an English fault report to a saved order
-  (`evals/results/rehearsal-2026-12-05`). Not yet by hand: Hinglish, a spoken question, an interruption, speakers or noise; rehearse
-  those before recording, and fall back to the fallback video if the microphone path misbehaves.
+  and once by hand with a real microphone and headset: an English fault report to a saved order, a spoken
+  question, a Hinglish fault report (saved, but answered in English), "No, wait" (nothing saved) and "Stop" during a
+  long answer (the voice cut off right away) (`evals/results/rehearsal-2026-12-05`). Not yet by hand: a spoken no to a
+  read-back, speakers or noise. One rehearsal session ended with an `upstream_error` (a failed DNS lookup): keep the
+  session short, check the network, press Restart before recording so the cost panel starts small, avoid asking
+  the agent its name (it says "gva_voice"), and use the fallback video if the microphone path misbehaves.
 
 ## Lines to try first
 
@@ -51,7 +54,7 @@ The video below covers all five. Keep the Latency and Cost panels in frame the w
 | :--- | :--- | :--- |
 | 0:00 to 0:08 | The problem in one sentence; caption "synthetic data, runs locally" | "A technician finds a fault with busy hands. Today they stop and type." |
 | 0:08 to 0:35 | **Grounded question, English.** Ask the low-pressure question; the answer names a document id and that id is among the chips under Cited documents. Caption: "9 of 9 questions searched, 7 of 9 spoke an id (English, one run each)". | Narrate only what is visible |
-| 0:35 to 1:05 | **Code-switched fault report.** Say the Hinglish line for CH-2 (for example "CH-2 ka low pressure alarm aa raha hai, priority P2 mein work order bana do"), ideally with a steady fan nearby (not babble: the agent answers background speech). Read-back, yes, then cut to `/admin` showing the new work order. Caption: "Hinglish works some of the time (5 of 8 clean, fewer in noise)". If the take fails, keep an honest take where it asks you to repeat. | "It read it back, I said yes, one work order." |
+| 0:35 to 1:05 | **Code-switched fault report.** Say the Hinglish line for CH-2 (for example "CH-2 ka low pressure alarm aa raha hai, priority P2 mein work order bana do"), ideally with a steady fan nearby (not babble: the agent answers background speech). Read-back, yes, then cut to `/admin` showing the new work order. Caption: "Hinglish works some of the time (5 of 8 clean, fewer in noise)". In the hand rehearsal the order was saved but the agent read it back and replied in English, so do not say it answered in Hinglish. If the take fails, keep an honest take where it asks you to repeat. | "It read it back, I said yes, one work order." |
 | 1:05 to 1:20 | **Interruption.** Speak over an answer; playback stops. Caption: "interruption noticed 10 of 10, old audio stopped about 0.2 s later (measured at the model connection)". | |
 | 1:20 to 1:35 | Optional, only if it works in rehearsal: after the cited answer, say something like "raise a P2 work order for AHU-7, supply air too warm" (an asset not already used in that session), so the answer and the action sit in one session. | |
 | 1:35 to 2:00 | A results card with the numbers as printed: 46 of 130 attempts saved the expected order; 3 of 49 saved orders were for the wrong asset; 0 of 5 saved after a no (among trials that reached a read-back); 5 of 5 graded first save attempts cancelled when the test interrupted 100 ms after the save call (in 2 of those 5, the noise-burst ones, a second yes then saved the order); 5 more trials never reached the save; interrupting at 394 ms did not stop the save in the 2 trials that reached it; median first audio at the server 999 ms with no tool call (40 trials, mostly noisy) and 1,492 ms with a tool (98 trials); $0.014 to $0.019 per successful call (46 calls), $0.027 to $0.035 counting failed attempts (128 attempts with usage); both computed from usage at list prices, not an invoice. Then the level: local only, nothing deployed. | "Synthetic data, small samples. The limits file lists the rest." |

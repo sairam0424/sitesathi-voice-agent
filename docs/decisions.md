@@ -338,11 +338,27 @@ permission prompt and the default autoplay policy were bypassed, and Playwright 
 
 ## Browser page: the owner's headset rehearsal (2026-12-05)
 
-The owner ran test 1 of the rehearsal by hand in Chrome with a real microphone and a headset: Start, allow the
-microphone, an English fault report ("CH-2 is showing a low pressure alarm, raise a P2 work order"), the
-read-back, a yes, then `/admin`. The owner reported that all steps ran in the correct flow and the order was saved.
-The database agrees (`WO-1001`, CH-2, "low pressure", P2, OPEN, created in the browser's own session) and the server
-log has no error lines (two websocket sessions were accepted; the second prepared no draft). Saved as
-`evals/results/rehearsal-2026-12-05`. One run. Latency, audio quality, echo and pause lengths were not reported.
-Not yet done by hand: Hinglish, a spoken question, an interruption, a spoken no, speakers, noise, other voices.
+The owner ran five short tests by hand in Chrome with a real microphone and a headset in a quiet room, in one
+sitting. Saved as `evals/results/rehearsal-2026-12-05` (one run, no repeats).
+
+1. English fault report ("CH-2 is showing a low pressure alarm, raise a P2 work order"), read-back, yes, `/admin`:
+   the owner reported the correct flow; the database agrees (`WO-1001`, CH-2, "low pressure", P2, OPEN).
+2. A spoken question about a chiller low pressure alarm: answered from the knowledge base ("see MAN-1.1"); the
+   cited-documents panel listed `MAN-1.1`, `TKT-1001`, `TKT-1005` (search hits, not only the one spoken).
+3. A Hinglish fault report: the input transcript was in Devanagari, the read-back and the reply were in English, the
+   owner said yes in English, saved as `WO-1002` (CH-2, "low pressure alarm", P2). The product prompt opens with
+   "LANGUAGE: mirror the technician's language mix" (`src/gva/domain/prompt.md`), so the English reply is the model
+   not following that line on this turn, in line with the mixed Hinglish results of the evaluation. The stronger
+   `LANGUAGE_RULE` in `src/gva/live/runconfig.py` is added only when a language code is set, and the product
+   settings do not set one. The frozen code is not changed.
+4. "AHU-7 supply air temperature is too high, P1": the input transcript read "RHU7 ... too high" with no priority;
+   the agent asked for the priority; after "No, wait" it said it would wait; nothing was saved.
+5. "Stop" during a long answer: the transcript shows "You: Stop." and "Agent: Okay."; the owner reported that the
+   voice cut off right away. This is an owner report, not a measurement.
+
+The two saved rows come from the browser's own sessions and the server log agrees. One session ended with an
+`upstream_error` (a failed DNS lookup while opening the Live API connection); the owner pressed Restart and a new
+session opened; the cause was not established. Asked its name, the agent says "gva_voice" (the ADK agent name).
+Latency, audio quality, echo and pause lengths were not measured. Not yet done by hand: a spoken no to a read-back,
+speakers, noise, other voices.
 

@@ -100,12 +100,20 @@ elsewhere is directional: small samples, one machine, one network, synthetic dat
 
 ## Not run, or run only once
 
-* **The browser page has had one hand-run rehearsal and one fake-microphone run, nothing more.** On 2026-12-05 the
-  owner ran it by hand in Chrome with a real microphone and a headset: one English fault report, the read-back
-  and a yes, saved as `WO-1001` (owner-reported flow; the database row and the server log agree;
-  `evals/results/rehearsal-2026-12-05`). Latency, audio quality, echo and pause lengths were not recorded. Not tested by hand:
-  speakers instead of a headset, noise, other voices, a live Hinglish exchange, a spoken question, an interruption,
-  a spoken no. Its pure logic has unit tests. On 2026-12-04
+* **The browser page has had one short hand-run rehearsal and one fake-microphone run, nothing more.** On 2026-12-05 the
+  owner ran five short tests by hand in Chrome with a real microphone and a headset in a quiet room
+  (`evals/results/rehearsal-2026-12-05`): (1) an English fault report, the read-back and a yes, saved as `WO-1001`;
+  (2) a spoken question, answered from the knowledge base with `MAN-1.1` and the cited-documents panel filled;
+  (3) a Hinglish fault report, saved as `WO-1002`, but the agent replied and read back in English (the prompt asks it to
+  mirror the technician's language mix) and the owner said yes in English; (4) "AHU-7 supply air temperature is too high": the input transcript read "RHU7" and had no
+  priority, the agent asked for one, and after "No, wait" nothing was saved; (5) "Stop" during a long answer: the
+  owner reported that the voice cut off right away (not timed). The two saved rows and the server log agree with the
+  owner's account; the rest is owner-reported or read from the owner's screenshots. Latency, audio quality, echo and
+  pause lengths were not measured. One session ended with an `upstream_error` (a failed DNS lookup while opening the
+  connection to the Live API; the cause was not established) and the owner pressed Restart. Asked its name, the agent
+  calls itself "gva_voice" (the ADK agent's name), not SiteSathi; changing that means changing the frozen agent
+  definition. Not tested by hand: a spoken no to a read-back, speakers instead of a headset, noise, other voices.
+  Its pure logic has unit tests. On 2026-12-04
   `tools/browser_smoke.mjs` drove the page in headless Chromium with a fake microphone that played recorded
   text-to-speech (a fault report, a gap, a yes). One run is saved (`evals/results/browser-smoke`; two earlier
   runs with earlier versions of the script behaved the same and are not saved): the page connected, sent 683

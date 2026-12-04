@@ -3,8 +3,8 @@
   "suite": "headset_rehearsal",
   "date": "2026-12-05",
   "run_by": "the owner, by hand, in Chrome, with a real microphone and a headset (as instructed: headset, quiet room)",
-  "script_followed": "Test 1 of the rehearsal: press Start, allow the microphone, say 'CH-2 is showing a low pressure alarm, raise a P2 work order', wait for the read-back, say yes, look at /admin",
-  "owner_report": "all steps ran in the correct flow and the order was saved at the end",
+  "script_followed": "Tests 1 to 5 of the rehearsal, in order (see tests); every step was run by the owner by hand",
+  "owner_report": "tests 1 to 5 ran in the correct flow; the two orders were saved; the 'No, wait' attempt saved nothing; the voice cut off right away when the owner said 'Stop'",
   "database_after": {
     "work_orders": [
       {
@@ -21,5 +21,65 @@
   "server_log": "two websocket sessions were accepted on /run_live; no error or traceback lines; the second session prepared no draft (one draft in the database)",
   "git_revision": "9bfde73529f5903c77974efd9a26095e0954602d",
   "not_recorded": "latency figures, how the audio sounded, echo behaviour and the length of the pauses were not reported or measured; the owner's screenshot of /admin is not committed because it shows their browser bookmarks and extensions",
-  "not_tested": "speakers instead of a headset, noise, other voices, a live Hinglish exchange, a spoken question, an interruption, a spoken no"
+  "not_tested": "a spoken no to a read-back (test 4's 'No, wait' came at the priority question, before any read-back), speakers instead of a headset, noise, other voices; the cut-off time of a barge-in was not measured",
+  "tests": [
+    {
+      "id": 1,
+      "what": "English fault report, read-back, yes",
+      "owner_report": "worked in the correct flow",
+      "result": "saved as WO-1001 (CH-2, 'low pressure', P2)"
+    },
+    {
+      "id": 2,
+      "what": "spoken question: 'What should I check for a chiller low pressure alarm?'",
+      "owner_report": "worked",
+      "from_screenshot": "the agent answered from the knowledge base ('read the suction pressure gauge and compare it to the nameplate ... see MAN-1.1') and the page's Cited documents panel listed MAN-1.1, TKT-1001, TKT-1005 (all search hits, not only the one spoken)"
+    },
+    {
+      "id": 3,
+      "what": "Hinglish fault report: 'CH-2 ka low pressure alarm aa raha hai, priority P2 mein work order bana do', then 'Yes, go ahead'",
+      "owner_report": "worked",
+      "from_screenshot_and_database": "the input transcript read 'CH2 का लो प्रेशर अलार्म आ रहा है। प्रायोरिटी P2 में वर्क ऑर्डर बना दो।'; the read-back was in English ('C, H, dash, 2: low pressure alarm, priority P2. Shall I save it?'); the yes was said in English; saved as WO-1002 (CH-2, 'low pressure alarm', P2). The agent replied in English, not in Hinglish."
+    },
+    {
+      "id": 4,
+      "what": "'AHU-7 supply air temperature is too high, P1', then 'No, wait' (an interruption attempt)",
+      "owner_report": "worked end to end",
+      "from_screenshot_and_database": "the input transcript read 'RHU7 supply air temperature is too high.' (no P1 was captured); the agent understood AHU-7 and asked for the priority; after 'No, wait.' it said 'Understood. I will wait for your instructions.'; no draft and no work order were created. The transcript does not show whether the owner's voice cut the agent off mid-sentence, so a barge-in is NOT established by this test; test 5 covers it."
+    },
+    {
+      "id": 5,
+      "what": "barge-in: the owner said 'Stop' while the agent was giving a long answer to 'What should I check for a chiller low pressure alarm?'",
+      "owner_report": "yes, the voice cut off right away (owner-reported; the time was not measured)",
+      "from_screenshot": "the transcript showed 'You: Stop.' followed by 'Agent: Okay.'; the page's own latency figure was not read for this turn"
+    }
+  ],
+  "database_after_all_tests": [
+    {
+      "wo_id": 1,
+      "asset_tag": "CH-2",
+      "fault_summary_en": "low pressure",
+      "priority": "P2",
+      "status": "OPEN",
+      "session_id": "9075da1f27164b33918e120e"
+    },
+    {
+      "wo_id": 2,
+      "asset_tag": "CH-2",
+      "fault_summary_en": "low pressure alarm",
+      "priority": "P2",
+      "status": "OPEN",
+      "session_id": "041044386a2245dab3a80434"
+    }
+  ],
+  "panels_seen_in_screenshots": {
+    "latency": "last 1270 ms to 2008 ms per turn; 'no tool: p50 1189 ms (n=7 to 8)'; 'tool: p50 1735 ms (n=2)' (the page's own approximate figures, browser gate delay back-dated)",
+    "cost": "cumulative for the session: $0.1607 to $0.4990 after test 2 and $0.3359 to $0.8019 after test 4 (computed from usage at list prices, not an invoice; every turn re-bills the whole context, so a long session costs far more per minute than a short call)",
+    "fresh_session_cost": "a fresh session after Restart showed $0.0124 to $0.0178 (computed from usage at list prices, not an invoice)"
+  },
+  "server_log_findings": [
+    "five websocket sessions were accepted over the rehearsal (one with push-to-talk on, one replaced almost at once)",
+    "one session (the one that saved WO-1002) ended with an upstream error: socket.gaierror 'nodename nor servname provided, or not known' while ADK was opening a connection to the Live API, i.e. a DNS lookup failed; the server reported upstream_error to the page and closed that session; the owner then pressed Restart (a new session opened). The cause (a network blip, a reconnect at the connection time limit) was not established."
+  ],
+  "other_observation": "asked its name, the agent calls itself 'gva_voice' (the ADK agent's name), not SiteSathi; changing the name means changing the frozen prompt or agent definition"
 }
