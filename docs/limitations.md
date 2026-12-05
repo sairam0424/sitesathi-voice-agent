@@ -107,7 +107,7 @@ elsewhere is directional: small samples, one machine, one network, synthetic dat
   (3) a Hinglish fault report, saved as `WO-1002`, but the agent replied and read back in English (the prompt asks it to
   mirror the technician's language mix) and the owner said yes in English; (4) "AHU-7 supply air temperature is too high": the input transcript read "RHU7" and had no
   priority, the agent asked for one, and after "No, wait" nothing was saved; (5) "Stop" during a long answer: the
-  owner reported that the voice cut off right away (not timed). The two saved rows and the server log agree with the
+  owner reported that the voice cut off right away (not timed). The page's transcript runs ahead of the audio and is not trimmed to what was spoken: after an interruption it can still show the whole answer, including sentences that were never voiced, so a cut-off is heard, not seen (the demo video shows this). The two saved rows and the server log agree with the
   owner's account; the rest is owner-reported or read from the owner's screenshots. Latency, audio quality, echo and
   pause lengths were not measured. One session ended with an `upstream_error` (a failed DNS lookup while opening the
   connection to the Live API; the cause was not established) and the owner pressed Restart. Asked its name, the agent
@@ -178,7 +178,10 @@ the holdout (utterances U21 to U30, never used for tuning); the all-utterance ro
   contain; the spike S9 result, 11 of 12 replies to background speech, is the relevant figure.)
 * **Wrong orders, against what was saved.** Every one of the 49 trials that reached a draft saved it:
   46 correct and 3 wrong, so **3 of 49 saved orders (6%) were wrong**, not 3 of 130 attempts. All three
-  were the wrong asset (CH-3 saved as AHU-3, and two more). The simulated technician always says yes,
+  were the wrong asset (CH-3 saved as AHU-3, and two more). By language, from
+  `evals/results/final/events.jsonl`: all three were Hinglish, from two clips that both say CH-3 (U05
+  once, U22 twice), so **3 of the 16 saved Hinglish orders were wrong, against 0 of 20 English and 0 of
+  13 Hindi, Tamil and Tanglish**. The simulated technician always says yes,
   so this does not test whether a real one would catch the spelled-out tag.
 * **Cited answers.** The accuracy runs only send fault reports, and the agent called `search_knowledge`
   in 5 of 130 of them (none a success), so they say nothing about citing. A separate probe put the
@@ -221,7 +224,7 @@ the holdout (utterances U21 to U30, never used for tuning); the all-utterance ro
   microphone, and the barge-in and decline rows do not exercise the gate.
   Noise is pink noise or a babble track mixed in software at stated ratios.
 * **Not run:** the real-voice set (no recordings; the `real` cut is recorded), push-to-talk (not
-  adopted), the browser page with speakers, noise, other voices or interruptions, and a retry-capable conversation. The holdout utterances U21 to U30 were
+  adopted), the browser page with speakers, noise or other voices, a timed interruption in the page (one hand-run "Stop" is owner-reported, rehearsal test 5), and a retry-capable conversation. The holdout utterances U21 to U30 were
   also run in spike B and the stress dry run; they were not used to tune the prompt, but they fed the
   language verdict.
 <!-- /generated:T13 -->
