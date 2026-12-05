@@ -5,7 +5,7 @@
   "run_by": "the owner, by hand, in Chrome, with a real microphone and a headset (as instructed: headset, quiet room)",
   "script_followed": "Tests 1 to 5 of the rehearsal, in order (see tests); every step was run by the owner by hand",
   "owner_report": "tests 1 to 5 ran in the correct flow; the two orders were saved; the 'No, wait' attempt saved nothing; the voice cut off right away when the owner said 'Stop'",
-  "database_after": {
+  "database_after_test_1": {
     "work_orders": [
       {
         "wo_id": 1,
@@ -18,7 +18,7 @@
     ],
     "drafts": 1
   },
-  "server_log": "two websocket sessions were accepted on /run_live; no error or traceback lines; the second session prepared no draft (one draft in the database)",
+  "server_log_after_test_1": "two websocket sessions were accepted on /run_live; no error or traceback lines; the second session prepared no draft (one draft in the database)",
   "git_revision": "9bfde73529f5903c77974efd9a26095e0954602d",
   "not_recorded": "latency figures, how the audio sounded, echo behaviour and the length of the pauses were not reported or measured; the owner's screenshot of /admin is not committed because it shows their browser bookmarks and extensions",
   "not_tested": "a spoken no to a read-back (test 4's 'No, wait' came at the priority question, before any read-back), speakers instead of a headset, noise, other voices; the cut-off time of a barge-in was not measured",
