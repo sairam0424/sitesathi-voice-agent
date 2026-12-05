@@ -22,9 +22,24 @@ marked where they occur) and is directional: small samples, one machine, one net
 | :--- | :--- |
 | Gemini | Gemini Live API, `gemini-3.8-live` (native audio), through Google's Agent Development Kit 2.15.1 (`Runner.run_live`), on a free-tier Developer API key. A text agent (`gemini-3.8-flash`) and an MCP server exist; what was checked is in the table below. |
 | Action | Three tools (`search_knowledge`, `prepare_work_order`, `commit_work_order`) behind a session guard; the save is idempotent per draft (`UNIQUE(draft_id)`). |
-| Evidence (frozen code, replayed synthetic voices) | 46 of 130 attempts saved the expected order (35%; clean audio to 0 dB noise, 17 of 30 on clean audio); 3 of the 49 saved orders were for the wrong asset; 0 of 5 saved after a spoken no (among trials that reached a read-back); 5 of 5 first save attempts cancelled when the test interrupted 100 ms after the save call (2 of them were then saved by the test's second yes; 5 more trials never reached the save; interrupting 394 ms after the call did not stop the save in the 2 trials that reached it); cited answers: 9 of 9 English questions searched, 7 of 9 spoke an id; median time to first audio at the server 999 ms with no tool call (1,492 ms with a tool); $0.014 to $0.019 per successful call and $0.027 to $0.035 per success counting failed attempts (list-price estimates, not invoices). Details: `docs/submission/prototype.md` and `docs/limitations.md`; two full trials, one that worked and one that saved the wrong asset, in `docs/sample-trial.md`. |
+| Evidence | The results table just below: frozen code, replayed synthetic voices, one machine, directional. Details in `docs/submission/prototype.md` and `docs/limitations.md`; two full trials, one that worked and one that saved the wrong asset, in `docs/sample-trial.md`. |
 | Deck | `docs/submission/SiteSathi-prototype-deck.pdf` |
 | Not done | No deployment on Google Cloud, no registration in the Gemini Enterprise app (level E0, local only). The browser page ran end to end in headless Chromium with a fake microphone playing recorded text-to-speech (one saved run), and once by hand with the owner's real microphone and a headset in Chrome (five short tests: an English fault report saved, a spoken question answered with a cited document, a Hinglish fault report saved with an English reply, "No, wait" saved nothing, "Stop" cut the voice off right away); speakers, noise, other voices and a spoken no to a read-back are untested. No open-source licence is granted (all rights reserved unless the authors add one); the code is made public for hackathon evaluation. |
+
+### What was measured
+
+Frozen code, replayed text-to-speech voices, one machine, small samples: read these as a direction, not a rate.
+
+| Measured | Result |
+| :--- | :--- |
+| Expected work order saved | 46 of 130 attempts (clean audio to 0 dB noise; 17 of 30 on clean audio). The other 81 saved nothing, mostly mis-hearings or a "please repeat" the test harness cannot answer |
+| Wrong asset saved | 3 of the 49 saved orders (all three Hinglish) |
+| Spoken no to a read-back | 0 of 5 saved (5 more trials never reached a read-back) |
+| Interruption 100 ms after the save call | 5 of 5 first save attempts cancelled (2 were then saved by the test's second yes; 5 more trials never reached the save); interrupting 394 ms after the call did not stop the save in the 2 trials that reached it |
+| Cited answers (English) | 9 of 9 searched, 7 of 9 spoke a document id |
+| Time to first audio, at the server | median 999 ms with no tool call, 1,492 ms with one |
+| Cost, list-price estimates, not invoices | $0.014 to $0.019 per successful call; $0.027 to $0.035 per success counting failed attempts |
+| Languages, own bar on clean audio | English met it in all 3 runs; Hinglish once in three (6 of 8, then 5 of 8 twice); Tanglish, Hindi and Tamil did not and are not claimed |
 
 | Judging criterion | Where to look |
 | :--- | :--- |
@@ -65,9 +80,13 @@ fault report, a spoken question, a Hinglish fault report, "No, wait" and "Stop";
 `evals/results/rehearsal-2026-12-05`); speakers, noise, other voices and a spoken no to a read-back are untested
 (see `docs/limitations.md`).
 
+If the page says "upstream error", look at the terminal: "No API key was provided" means `.env` is missing or its key line is empty.
+
 Running `uv run pytest -q` on a fresh clone: six tests in `tests/evals/test_product_suite.py` need the
 generated audio (built on macOS with `say` and ffmpeg, see below) and one test expects
-`git config core.hooksPath .githooks`. Without those steps those seven tests fail and the rest pass.
+`git config core.hooksPath .githooks`. Without those steps those seven tests fail and the rest pass: a fresh clone
+shows 7 failed, 234 passed; after building the audio (about 2 minutes) and setting the hooks path it shows
+241 passed, 3 deselected.
 
 ## Prerequisites
 
@@ -83,7 +102,7 @@ generated audio (built on macOS with `say` and ffmpeg, see below) and one test e
 ```bash
 uv sync
 git config core.hooksPath .githooks        # runs gitleaks before every commit
-printf 'GEMINI_API_KEY=\n' > .env.example  # then put your own key in a git-ignored .env
+cp .env.example .env                       # then put your own key after GEMINI_API_KEY= (.env is git-ignored)
 ```
 
 Put the key on one line in `.env` as `GEMINI_API_KEY=<your key>`. The code never prints it and
@@ -117,7 +136,7 @@ loopback only.
 ## Run the checks
 
 ```bash
-uv run pytest -q                                  # offline tests, no external network (one starts a loopback MCP server)
+uv run pytest -q                                  # offline tests, no external network (one starts a loopback MCP server); 241 passed after the audio build and the hooks path, see Try it
 uv run ruff check .
 node --test --test-reporter=tap web/lib.test.mjs  # browser logic
 uv run python -m tools.check_claims               # wording the project does not use
@@ -159,6 +178,10 @@ text not reviewed by a native reader; a read-back guard that does not understand
 answers background speech; the browser page has had one short hand-run rehearsal with a real microphone and headset (five tests, English and Hinglish) and one fake-microphone run, and nothing more (no speakers, noise, other voices or a spoken no to a read-back; the agent answers Hinglish in English) and the text sibling's
 live test has not passed (the model it names is overloaded); no deployment or registration beyond
 the developer's machine.
+
+## Licence
+
+No licence file is included. The code is public so that the hackathon judges can read and run it; all rights are reserved by the authors and nothing here grants permission to copy, modify or redistribute it. Dependencies keep their own licences (`THIRD_PARTY.md`).
 
 ## Third-party notices
 
