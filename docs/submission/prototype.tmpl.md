@@ -1,8 +1,7 @@
 # SiteSathi: prototype summary
 
 *Results below are filled in from `evals/results/` by `tools/render_submission.py`; a missing or empty
-result stops the render. One count (the trials that reached a read-back, under "Saying no") is typed in
-from `events.jsonl`. The protocol (noise levels, the 100 ms of the interruption test) is stated in
+result stops the render. Two counts (the trials that reached a read-back, and the second-yes trials in the interruption test) are typed in from `events.jsonl`; each says so where it occurs. The protocol (noise levels, the 100 ms of the interruption test) is stated in
 the text. All data is synthetic, and every evaluated voice is text-to-speech (no real-voice recordings were run). Figures are directional: small
 samples, one machine, one network.*
 
@@ -87,8 +86,7 @@ spelled-out read-back.
 After a spoken "no", {{ m.product.decline.commits_after_no }} of {{ m.product.decline.n }} holdout trials saved a work order.
 **Only 5 of those {{ m.product.decline.n }} trials reached a read-back to decline** (counted from the trials that ended
 with a draft row in `evals/results/final/events.jsonl`); in the other 5 the store had rejected the tag and the "no"
-answered a question about the tag, so the honest figure is 0 of 5. The exact count is the one number in this file that
-is not read from the summary file.
+answered a question about the tag, so the honest figure is 0 of 5.
 
 ### Time to first audio
 
