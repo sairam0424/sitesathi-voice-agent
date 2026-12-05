@@ -1,6 +1,6 @@
 # Demo script
 
-Drafts for the owner to record and rehearse. Nothing here has been recorded or posted. Figures to quote
+Talking points for a longer live demo (about 7 minutes); the submitted video is a 2-minute cut. Figures to quote
 come from `docs/submission/prototype.md` and `docs/limitations.md` (the cited-answers result and the cost per
 success counting failures are in the second); do not type a number from memory.
 
@@ -78,7 +78,7 @@ take of that kind of exchange; the results files hold transcripts, not audio. It
 | 6:00 to 6:45 | Unit economics: the measured model cost per saved order, and the assumed what-if grid on the deck, labelled as assumed |
 | 6:45 to 7:00 | Limits: synthetic data, English only, no deployment |
 
-## Rehearsal checklist (owner)
+## Re-running the demo
 
 * Headset on, quiet room. Seed the demo database, start the server, open the page:
   `uv run python -m gva.domain.seed --db data/demo.db --reset`, then
@@ -88,4 +88,3 @@ take of that kind of exchange; the results files hold transcripts, not audio. It
   `docs/limitations.md` and is not protected. To see a cancelled save the noise has to land inside the
   294 ms grace wait, which a manual clap rarely does. This is one of the checks the automated tests cannot
   make (the others are the energy gate on live noise and playback through speakers); report what you see rather than the outcome you expect.
-* Record a fallback video of the full demo.

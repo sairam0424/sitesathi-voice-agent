@@ -1,6 +1,6 @@
 # LinkedIn drafts
 
-Drafts only. Nothing here has been posted. Every figure comes from a results file under
+Texts of the three posts as drafted; the posted versions may differ slightly. Every figure comes from a results file under
 `evals/results/` (a `summary.json` or `events.jsonl`); `docs/spike-results.md` and
 `docs/submission/prototype.md` show the numbers with their sample sizes.
 
@@ -47,13 +47,13 @@ Synthetic data only.
 
 ## Post 3
 
-Publish this one after the repository is public, the video is uploaded and the prototype form has been submitted, and replace the two bracketed links.
+Post 3 goes out after the prototype form has been submitted, with the two bracketed links filled in.
 
 SiteSathi, my prototype for #BuildwithGemini with Google Cloud, YourStory and Hack2skill, is submitted.
 
 A maintenance technician with busy hands speaks a fault or a question. It answers from a small knowledge base and, in 7 of my 9 test questions, says the document id (English, one run each), or drafts a work order, reads it back, and saves only after the technician's reply and a 294 ms wait. Built on the Gemini Live API (gemini-3.8-live) and Google ADK, in the open, with the figures traceable to the results files in the repository.
 
-What I would want you to know before you watch: the app runs on my laptop and calls the Gemini API, with nothing deployed to Google Cloud; every test voice is synthetic; English met my own bar and Hinglish only sometimes; and 3 of the 49 work orders it saved in my final run were for the wrong asset.
+What I would want you to know before you watch: the app runs on my laptop and calls the Gemini API, with nothing deployed to Google Cloud; every test voice is synthetic; English met my clean-audio bar and Hinglish missed it in the final run (5 of 8); the app is not registered in Gemini Enterprise; and 3 of the 49 work orders it saved in my final run were for the wrong asset.
 
 Demo video (about 2 minutes): [video link]
 Code, deck and every result: [repo link]
