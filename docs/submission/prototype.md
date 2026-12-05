@@ -1,7 +1,7 @@
 # SiteSathi: prototype summary
 
 *Results below are filled in from `evals/results/` by `tools/render_submission.py`; a missing or empty
-result stops the render. Two counts (the trials that reached a read-back, and the second-yes trials in the interruption test) are typed in from `events.jsonl`; each says so where it occurs. The protocol (noise levels, the 100 ms of the interruption test) is stated in
+result stops the render. A few counts are typed in from other result files, and each names its file where it occurs: the trials that reached a read-back (`final/events.jsonl`), the second-yes trials (`final-stress/events.jsonl`), the 54 read-backs checked for a spelled tag (`final/events.jsonl`) and the earlier Hinglish runs (`spikeB/summary.json`). The protocol (noise levels, the 100 ms of the interruption test) is stated in
 the text. All data is synthetic, and every evaluated voice is text-to-speech (no real-voice recordings were run). Figures are directional: small
 samples, one machine, one network.*
 
@@ -17,8 +17,8 @@ Tamil did not pass its own language check** (below).
 
 The technician speaks a fault, or asks a question. A question is answered from a small knowledge base
 with its document id spoken (measured separately: `docs/limitations.md`). A fault report becomes a draft
-work order that the agent is told to read back with the asset tag spelled out (a rough text check of 54
-transcripts found it did in most read-backs, not all), and it is saved only after the
+work order that the agent is told to read back with the asset tag spelled out (a rough text check of the 54 read-backs in `evals/results/final/events.jsonl`
+found it did in most, not all), and it is saved only after the
 read-back has ended and the technician's next turn has ended. A save is cancelled if the technician
 speaks during its short grace wait. It runs on one machine against a synthetic work-order database, on
 the Gemini Live API through Google's Agent Development Kit. The browser page ran end to end in
@@ -63,14 +63,14 @@ Tanglish, 3 of 4 for Hindi and Tamil, and 5 of 6 for English.
 | tamil | 2 of 4 (synthetic TTS audio, n=4; no interval shown) |
 
 
-Only English met its bar in this run. Hinglish met its bar on one earlier run (6 of 8) and missed it on
+Only English met its bar in this run. Hinglish met its bar on one earlier run (6 of 8, `evals/results/spikeB`) and missed it on
 two (5 of 8 each), so it is not claimed as reliable. Tanglish, Hindi and Tamil are not claimed.
 
 ### What the failures were
 
 Of 130 trials, 46 saved the expected work order, 3 saved a different one, and
 81 saved nothing. In most of those the model had mis-heard the request: it asked the
-technician to repeat a tag the store rejected or a priority it had not heard, or (mostly at 0 dB) took the audio
+technician to repeat a tag the store rejected or a priority it had not heard, or (mostly under noise) took the audio
 for something unrelated and refused as out of scope or answered in another language. This harness cannot answer
 a question, so a conversation might recover some of these; that was not measured.
 
