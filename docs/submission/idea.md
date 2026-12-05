@@ -1,6 +1,6 @@
 # SiteSathi: idea text as submitted
 
-Record of the four idea-form fields the user submitted on 2026-12-01 (form limit 1,024 characters each). This file is not edited after submission. Figures in later documents come only from `docs/spike-results.md` (with their n) or `docs/assumptions.yaml` (marked assumed). Several statements below say more than the final prototype does (they name Tanglish and the builder's own recorded voice, and say the guard covers noise and mistyped tags); the corrections are in `docs/limitations.md`, section "Corrections to the submitted idea text".
+Record of the four idea-form fields the author submitted on 2026-12-01 (limit 1,024 characters each). The four sections below are not edited after submission; this note was added later. Figures in later documents come only from `docs/spike-results.md` (with their n) or `docs/assumptions.yaml` (marked assumed). Several statements below say more than the final prototype does (Tanglish, the builder's own recorded voice, a search-first fault report, the guard covering noise and mistyped tags, the early per-minute cost); the corrections are in `docs/limitations.md`, section "Corrections to the submitted idea text".
 
 ## What is your idea about
 

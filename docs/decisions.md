@@ -85,7 +85,7 @@ results files), so unlike the spike A figures below they cannot be re-derived fr
     Chromium build already in the Playwright cache was pointed at, and the page and `/admin` loaded without
     console errors; Start showed "Could not start audio: Not supported" (headless Chromium has no
     microphone). *Superseded later the same day:* with a fake microphone the audio path ran, see "Browser page:
-    an end-to-end run with a fake microphone" below; a real microphone and headset are still untested.
+    an end-to-end run with a fake microphone" below; a real microphone and headset are still untested. *Superseded 2026-12-05:* five short tests were run by hand with a real microphone and headset (see "Browser page: the headset rehearsal" below).
 *   **Product driver.** Clips that do not exist (babble5 outside the holdout; the real recordings
     until they are made) are reported as skipped, never substituted. The resume key includes the
     follow-up, so a decline run never collides with the accuracy run.

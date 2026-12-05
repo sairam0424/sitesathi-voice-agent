@@ -55,7 +55,7 @@ counted" wording were corrected. Superseded phrases in `pass-2.md` carry a dated
   process only and the text agent's live test did not pass.
 * `docs/submission/idea.md` is the text as submitted; its differences from the product are listed in
   `docs/limitations.md`.
-* Whether to deploy to Google Cloud, the licence, and making the repository public are the owner's decisions.
+* Whether to deploy to Google Cloud, the licence, and making the repository public are the author's decisions.
 
 ## Stop rule status
 
@@ -63,13 +63,13 @@ No HIGH finding is open. Every MEDIUM finding is fixed or listed above. A third 
 not run; the corrections are mechanical (rewording to match what the reviewers verified) and the claims checker, the
 form-limit test and the full test suite were run after them.
 
-## Later note (2026-12-04, evening)
+## Later notess (2026-12-04 evening and 2026-12-05)
 
 The browser page has since run end to end with a fake microphone (`evals/results/browser-smoke`), so statements
 above and in `docs/review/pass-2.md` that its audio path was unrun were true when written and are superseded
-for the fake-microphone case; a real microphone and headset are still untested.
+for the fake-microphone case; a real microphone and headset were still untested at that point (see the next paragraph).
 
-On 2026-12-05 the owner also ran the page by hand with a real microphone and a headset (five short tests: an English
+On 2026-12-05 the author also ran the page by hand with a real microphone and a headset (five short tests: an English
 fault report saved, a spoken question answered with `MAN-1.1`, a Hinglish fault report saved with an English reply,
-"No, wait" saved nothing, and "Stop" cut the voice off right away, owner-reported and not timed;
+"No, wait" before any read-back (no draft existed, so nothing was saved; not a test of declining), and "Stop" during a long answer: the author heard the voice cut off right away, not timed;
 `evals/results/rehearsal-2026-12-05`). Speakers, noise, other voices and a spoken no to a read-back are untested.

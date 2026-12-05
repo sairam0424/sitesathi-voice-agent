@@ -1,6 +1,6 @@
 # Demo script
 
-Talking points for a longer live demo (about 7 minutes); the submitted video is a 2-minute cut. Figures to quote
+Talking points for a longer live demo (about 7 minutes); the 2-minute demo video is a shorter cut. Figures to quote
 come from `docs/submission/prototype.md` and `docs/limitations.md` (the cited-answers result and the cost per
 success counting failures are in the second); do not type a number from memory.
 
@@ -15,11 +15,11 @@ Ground rules for anything said aloud:
   never "it knows you said yes".
 * The browser page ran end to end in headless Chromium with a fake microphone (`evals/results/browser-smoke`)
   and once by hand with a real microphone and headset: an English fault report to a saved order, a spoken
-  question, a Hinglish fault report (saved, but answered in English), "No, wait" (nothing saved) and "Stop" during a
+  question, a Hinglish fault report (saved, but answered in English), "No, wait" (before any read-back, nothing to save) and "Stop" during a
   long answer (the voice cut off right away) (`evals/results/rehearsal-2026-12-05`). Not yet by hand: a spoken no to a
   read-back, speakers or noise. One rehearsal session ended with an `upstream_error` (a failed DNS lookup): keep the
   session short, check the network, press Restart before recording so the cost panel starts small, avoid asking
-  the agent its name (it says "gva_voice"), and use the fallback video if the microphone path misbehaves.
+  the agent its name (it says "gva_voice").
 
 ## Lines to try first
 

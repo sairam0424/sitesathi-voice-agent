@@ -60,7 +60,7 @@ elsewhere is directional: small samples, one machine, one network, synthetic dat
   gap is longer than the window. The stress runs send the interruption inside the window
   themselves, so they test the mechanism, not how often a real barge-in lands in it. A stricter
   rule (refuse if any user speech started after the yes) is possible, would also refuse harmless
-  sounds, and is the owner's decision.
+  sounds, and is the author's decision.
 * **A write that has started is not undone.** In the five interrupt-during-tool trials of spike B,
   the interruption was reported about 230 ms after it began and the slow write still finished and
   stored its row; the late result was delivered without closing the session.
@@ -105,12 +105,12 @@ elsewhere is directional: small samples, one machine, one network, synthetic dat
   (`evals/results/rehearsal-2026-12-05`): (1) an English fault report, the read-back and a yes, saved as `WO-1001`;
   (2) a spoken question, answered from the knowledge base with `MAN-1.1` and the cited-documents panel filled;
   (3) a Hinglish fault report, saved as `WO-1002`, but the agent replied and read back in English (the prompt asks it to
-  mirror the technician's language mix) and the owner said yes in English; (4) "AHU-7 supply air temperature is too high": the input transcript read "RHU7" and had no
+  mirror the technician's language mix) and the author said yes in English; (4) "AHU-7 supply air temperature is too high": the input transcript read "RHU7" and had no
   priority, the agent asked for one, and after "No, wait" nothing was saved; (5) "Stop" during a long answer: the
-  owner reported that the voice cut off right away (not timed). The page's transcript runs ahead of the audio and is not trimmed to what was spoken: after an interruption it can still show the whole answer, including sentences that were never voiced, so a cut-off is heard, not seen (the demo video shows this). The two saved rows and the server log agree with the
-  owner's account; the rest is owner-reported or read from the owner's screenshots. Latency, audio quality, echo and
+  owner reported that the voice cut off right away (not timed). The page's transcript runs ahead of the audio and is not trimmed to what was spoken: after an interruption it can still show the whole answer, including sentences that were never voiced, so a cut-off is heard, not seen (the 2-minute demo video shows this). The two saved rows and the server log agree with the
+  owner's account; the rest is author-reported or read from the author's screenshots. Latency, audio quality, echo and
   pause lengths were not measured. One session ended with an `upstream_error` (a failed DNS lookup while opening the
-  connection to the Live API; the cause was not established) and the owner pressed Restart. Asked its name, the agent
+  connection to the Live API; the cause was not established) and the author pressed Restart. Asked its name, the agent
   calls itself "gva_voice" (the ADK agent's name), not SiteSathi; changing that means changing the frozen agent
   definition. Not tested by hand: a spoken no to a read-back, speakers instead of a headset, noise, other voices.
   Its pure logic has unit tests. On 2026-12-04
@@ -131,7 +131,7 @@ elsewhere is directional: small samples, one machine, one network, synthetic dat
   successfully. The same two-turn exchange passed on `gemini-3.6-flash` in one saved probe run
   (`tools/text_agent_probe.py`, `evals/results/text-agent-probe`: one CH-2 P2 work order saved; an earlier
   unsaved probe on 2026-12-02 also completed). `TEXT_MODEL` stays `gemini-3.8-flash`; changing it would change an
-  existing test, which is the owner's call.
+  existing test, which is the author's call.
 * **The MCP server has one saved run over loopback HTTP** (`tools/mcp_http_probe.py`,
   `evals/results/mcp-http`; the offline test suite also starts it on loopback): it listed the three tools, search returned hits, a blank confirmation was refused
   with no row written, and a confirmed save wrote one row, all in a throwaway database. No MCP host
@@ -224,7 +224,7 @@ the holdout (utterances U21 to U30, never used for tuning); the all-utterance ro
   microphone, and the barge-in and decline rows do not exercise the gate.
   Noise is pink noise or a babble track mixed in software at stated ratios.
 * **Not run:** the real-voice set (no recordings; the `real` cut is recorded), push-to-talk (not
-  adopted), the browser page with speakers, noise or other voices, a timed interruption in the page (one hand-run "Stop" is owner-reported, rehearsal test 5), and a retry-capable conversation. The holdout utterances U21 to U30 were
+  adopted), the browser page with speakers, noise or other voices, a timed interruption in the page (one hand-run "Stop" is author-reported, rehearsal test 5), and a retry-capable conversation. The holdout utterances U21 to U30 were
   also run in spike B and the stress dry run; they were not used to tune the prompt, but they fed the
   language verdict.
 <!-- /generated:T13 -->
