@@ -19,13 +19,15 @@ What I measured first (synthetic voices, one laptop, small samples, so direction
 
 So on clean audio the question was less "can it understand?" than "how do you stop a wrong tag being saved?". Next: a read-back the technician has to confirm, and a save that cancels if they speak over it. Noise and other languages fail in other ways; the next post has the numbers.
 
+Runs locally, not in Gemini Enterprise. Code: github.com/sairam0424/sitesathi-voice-agent
+
 All data is synthetic.
 
 ## Post 2
 
 Final evaluation of my Gemini Live voice co-pilot for maintenance technicians, on frozen code, for #BuildwithGemini with Google Cloud, YourStory and Hack2skill. Replayed synthetic voices, one laptop, small samples.
 
-Not often finishing in one go. Of 130 attempts (30 requests at clean, 15, 5 and 0 dB noise, plus 10 in babble), 46 saved the expected work order; 17 of 30 on clean audio.
+Of 130 attempts (30 requests at clean, 15, 5 and 0 dB noise, plus 10 in babble), 46 saved the expected work order; 17 of 30 on clean audio.
 
 How it fails matters more. 81 attempts saved nothing, mostly mis-hearings: it asked me to repeat, or went off-topic in noise. Of the 49 orders it saved, 3 were for the wrong asset (6%). My simulated technician always says yes; a real one might catch those.
 
@@ -37,7 +39,9 @@ Safety checks, small samples:
 
 Clean audio, my own bar: English passed in all 3 runs (5 of 6); Hinglish once (6 of 8), then 5 of 8. Tanglish, Hindi, Tamil failed.
 
-A change I threw out: giving the agent the valid asset tags. Completions stayed within noise (16, 18, 20 of 40), but wrong orders went from 0 or 1 to 7.
+A change I threw out: giving the agent valid asset tags. Wrong orders went from 0 or 1 to 7.
+
+Runs locally, not in Gemini Enterprise. Code: github.com/sairam0424/sitesathi-voice-agent
 
 Synthetic data only.
 
