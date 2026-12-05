@@ -27,7 +27,7 @@ https://github.com/sairam0424/sitesathi-voice-agent
 ### Demo video link
 
 ```
-<YouTube or Drive link to the 1 to 2 minute demo video>
+https://youtu.be/PVE73RJS6eQ
 ```
 
 ### Share your build journey
@@ -56,4 +56,4 @@ outside the repository. Re-export if any figure changes.
 
 ## Status
 
-This file keeps angle-bracket placeholders for the demo video and LinkedIn post URLs; the real URLs are entered only in the Hack2skill form.
+This file keeps angle-bracket placeholders for the LinkedIn post URLs; the real post URLs are entered only in the Hack2skill form.

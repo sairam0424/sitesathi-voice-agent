@@ -3,6 +3,8 @@
 Built for the Build with Google Gemini: Voice & Conversational AI Challenge, problem statement 01
 (Voice-Powered Enterprise Knowledge & Decision Agent). Team Not Humans.
 
+Demo video (2 minutes): https://youtu.be/PVE73RJS6eQ
+
 A technician speaks a fault or a question. The agent answers from a small knowledge base and says the
 document id, or drafts a work order and reads asset, fault and priority back (the agent is told to spell the
 asset tag; in a rough text check about 49 to 51 of 54 read-backs did).
